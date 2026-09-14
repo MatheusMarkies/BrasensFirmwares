@@ -266,8 +266,18 @@ static bool NFC_Provision(void) {
 	uint8_t mb_wdg = 0x00; /* retencao infinita */
 	NFC_I2C_WRITE(0x57, 0x000E, &mb_wdg, 1);
 
-	I2C_PULLUP_OFF();
-	LPD_HIGH();
+	int32_t mb_status = ST25DV_MB_Enable_Dyn(&st25_driver);
+
+	if (mb_status != 0) {
+	    DEBUG_PRINT("MB Enable Dyn FAIL: %ld\r\n", mb_status);
+	    I2C_PULLUP_OFF();
+	    LPD_HIGH();
+	    return false;
+	}
+
+    I2C_PULLUP_OFF();
+    LPD_HIGH();
+
 	return true;
 }
 
