@@ -1101,3 +1101,94 @@ Finished building: default.size.stdout
  
 Finished building: TestSTM32L053I2C.list
  
+15:11:57 **** Build of configuration Debug for project TestSTM32L053I2C ****
+make -j12 all 
+arm-none-eabi-gcc "../Core/Src/main.c" -mcpu=cortex-m0plus -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32L053xx -c -I../Core/Inc -I../Drivers/STM32L0xx_HAL_Driver/Inc -I../Drivers/STM32L0xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32L0xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Core/Src/main.d" -MT"Core/Src/main.o" --specs=nano.specs -mfloat-abi=soft -mthumb -o "Core/Src/main.o"
+../Core/Src/main.c:638:13: warning: 'mb_was_collected' defined but not used [-Wunused-function]
+  638 | static bool mb_was_collected(void) {
+      |             ^~~~~~~~~~~~~~~~
+../Core/Src/main.c:450:13: warning: 'NFC_Arm' defined but not used [-Wunused-function]
+  450 | static bool NFC_Arm(void) {
+      |             ^~~~~~~
+../Core/Src/main.c:418:13: warning: 'NFC_Provision' defined but not used [-Wunused-function]
+  418 | static bool NFC_Provision(void) {
+      |             ^~~~~~~~~~~~~
+../Core/Src/main.c:415:16: warning: 'nfc_armed' defined but not used [-Wunused-variable]
+  415 | static uint8_t nfc_armed = 0; /* RAM: zera sozinho a cada perda de VCC */
+      |                ^~~~~~~~~
+../Core/Src/main.c:269:13: warning: 'peripherals_wake' defined but not used [-Wunused-function]
+  269 | static void peripherals_wake(void) {
+      |             ^~~~~~~~~~~~~~~~
+../Core/Src/main.c:84:16: warning: 'i2c_initialized' defined but not used [-Wunused-variable]
+   84 | static uint8_t i2c_initialized = 0;
+      |                ^~~~~~~~~~~~~~~
+arm-none-eabi-gcc -o "TestSTM32L053I2C.elf" @"objects.list"   -mcpu=cortex-m0plus -T"D:\BrasensFirmwares\TestSTM32L053I2C\STM32L053C8TX_FLASH.ld" --specs=nosys.specs -Wl,-Map="TestSTM32L053I2C.map" -Wl,--gc-sections -static --specs=nano.specs -mfloat-abi=soft -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
+Finished building target: TestSTM32L053I2C.elf
+ 
+arm-none-eabi-size  TestSTM32L053I2C.elf 
+arm-none-eabi-objdump -h -S TestSTM32L053I2C.elf  > "TestSTM32L053I2C.list"
+   text	   data	    bss	    dec	    hex	filename
+  23608	    108	   2172	  25888	   6520	TestSTM32L053I2C.elf
+Finished building: default.size.stdout
+ 
+Finished building: TestSTM32L053I2C.list
+ 
+15:14:57 **** Incremental Build of configuration Debug for project TestSTM32L053I2C ****
+make -j12 all 
+arm-none-eabi-gcc "../Core/Src/main.c" -mcpu=cortex-m0plus -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32L053xx -c -I../Core/Inc -I../Drivers/STM32L0xx_HAL_Driver/Inc -I../Drivers/STM32L0xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32L0xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Core/Src/main.d" -MT"Core/Src/main.o" --specs=nano.specs -mfloat-abi=soft -mthumb -o "Core/Src/main.o"
+../Core/Src/main.c:638:13: warning: 'mb_was_collected' defined but not used [-Wunused-function]
+  638 | static bool mb_was_collected(void) {
+      |             ^~~~~~~~~~~~~~~~
+../Core/Src/main.c:450:13: warning: 'NFC_Arm' defined but not used [-Wunused-function]
+  450 | static bool NFC_Arm(void) {
+      |             ^~~~~~~
+../Core/Src/main.c:415:16: warning: 'nfc_armed' defined but not used [-Wunused-variable]
+  415 | static uint8_t nfc_armed = 0; /* RAM: zera sozinho a cada perda de VCC */
+      |                ^~~~~~~~~
+../Core/Src/main.c:84:16: warning: 'i2c_initialized' defined but not used [-Wunused-variable]
+   84 | static uint8_t i2c_initialized = 0;
+      |                ^~~~~~~~~~~~~~~
+arm-none-eabi-gcc -o "TestSTM32L053I2C.elf" @"objects.list"   -mcpu=cortex-m0plus -T"D:\BrasensFirmwares\TestSTM32L053I2C\STM32L053C8TX_FLASH.ld" --specs=nosys.specs -Wl,-Map="TestSTM32L053I2C.map" -Wl,--gc-sections -static --specs=nano.specs -mfloat-abi=soft -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
+Finished building target: TestSTM32L053I2C.elf
+ 
+arm-none-eabi-size  TestSTM32L053I2C.elf 
+arm-none-eabi-objdump -h -S TestSTM32L053I2C.elf  > "TestSTM32L053I2C.list"
+   text	   data	    bss	    dec	    hex	filename
+  30688	    124	   2220	  33032	   8108	TestSTM32L053I2C.elf
+Finished building: default.size.stdout
+ 
+Finished building: TestSTM32L053I2C.list
+ 
+12:00:09 **** Build of configuration Debug for project TestSTM32L053I2C ****
+make -j12 all 
+arm-none-eabi-gcc "../Core/Src/main.c" -mcpu=cortex-m0plus -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32L053xx -c -I../Core/Inc -I../Drivers/STM32L0xx_HAL_Driver/Inc -I../Drivers/STM32L0xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32L0xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Core/Src/main.d" -MT"Core/Src/main.o" --specs=nano.specs -mfloat-abi=soft -mthumb -o "Core/Src/main.o"
+../Core/Src/main.c:636:13: warning: 'mb_was_collected' defined but not used [-Wunused-function]
+  636 | static bool mb_was_collected(void) {
+      |             ^~~~~~~~~~~~~~~~
+../Core/Src/main.c:448:13: warning: 'NFC_Arm' defined but not used [-Wunused-function]
+  448 | static bool NFC_Arm(void) {
+      |             ^~~~~~~
+../Core/Src/main.c:130:16: warning: 'prov_is_done' defined but not used [-Wunused-function]
+  130 | static uint8_t prov_is_done(void) {
+      |                ^~~~~~~~~~~~
+../Core/Src/main.c:84:16: warning: 'i2c_initialized' defined but not used [-Wunused-variable]
+   84 | static uint8_t i2c_initialized = 0;
+      |                ^~~~~~~~~~~~~~~
+arm-none-eabi-gcc -o "TestSTM32L053I2C.elf" @"objects.list"   -mcpu=cortex-m0plus -T"D:\BrasensFirmwares\TestSTM32L053I2C\STM32L053C8TX_FLASH.ld" --specs=nosys.specs -Wl,-Map="TestSTM32L053I2C.map" -Wl,--gc-sections -static --specs=nano.specs -mfloat-abi=soft -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
+Finished building target: TestSTM32L053I2C.elf
+ 
+arm-none-eabi-size  TestSTM32L053I2C.elf 
+arm-none-eabi-objdump -h -S TestSTM32L053I2C.elf  > "TestSTM32L053I2C.list"
+   text	   data	    bss	    dec	    hex	filename
+  30456	    124	   2220	  32800	   8020	TestSTM32L053I2C.elf
+Finished building: default.size.stdout
+ 
+Finished building: TestSTM32L053I2C.list
+ 
+12:01:37 **** Incremental Build of configuration Debug for project TestSTM32L053I2C ****
+make -j12 all 
+arm-none-eabi-size  TestSTM32L053I2C.elf 
+   text	   data	    bss	    dec	    hex	filename
+  30456	    124	   2220	  32800	   8020	TestSTM32L053I2C.elf
+Finished building: default.size.stdout
+ 

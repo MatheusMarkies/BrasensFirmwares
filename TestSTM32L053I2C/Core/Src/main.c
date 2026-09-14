@@ -57,7 +57,7 @@ static uint16_t wakeup_cycles = 16; //CHARGING_INTERVAL_MS / (8 * 1000);
 #define SAMPLES_FOR_TARING 1
 #define SAMPLES_FOR_READING 1
 
-#define PROV_MAGIC  0x5725DA03u
+#define PROV_MAGIC  0x5725DA04u
 #define PROV_ADDR   DATA_EEPROM_BASE
 
 #define TORQ_DEBUG
@@ -412,8 +412,6 @@ void platform_delay(uint32_t ms) {
 st25dv_io_t st25_driver = { .i2c_write = platform_i2c_write, .i2c_read =
 		platform_i2c_read, .delay_ms = platform_delay };
 
-static uint8_t nfc_armed = 0; /* RAM: zera sozinho a cada perda de VCC */
-
 /* Etapa cara — roda uma vez na vida, e só com o armazenamento cheio */
 static bool NFC_Provision(void) {
 	if (ST25DV_Init(&st25_driver) != 0)
@@ -708,7 +706,7 @@ int main(void) {
 	MEAS_OFF();
 	LPD_HIGH();
 
-	isConfigured = prov_is_done();
+	isConfigured = 0;  //prov_is_done();
 
 	HAL_InitTick(TICK_INT_PRIORITY);
 	__enable_irq();
@@ -795,36 +793,10 @@ int main(void) {
 		}
 
 		case SENDING: {
-			uint8_t done = 0;
 
-			if (gpo_event) {
-				gpo_event = 0;
-				done = 1;
-			}
+			HAL_Delay(30);
 
-			if (done || sending_ticks >= SENDING_TIMEOUT_WAKEUPS) {
-				MEAS_ON();
-				peripherals_wake(); // O reset forçado limpa o barramento e reconfigura o I2C
-				HAL_Delay(5);
-
-				if (!done)
-					DEBUG_PRINT("[%lu ms] SENDING timeout\r\n", HAL_GetTick());
-
-				EH_Set(1);
-				eh_disabled = 0;
-
-				MEAS_OFF();
-				sending_ticks = 0;
-				gpo_event = 0;
-				state = CHARGING;
-				break;
-			}
-
-			// Desliga o dreno de 3mA da ponte analógica!
-			MEAS_OFF();
-
-			// Entra em Stop Mode cortando as fugas I2C, mas mantendo o NFC acordado.
-			enter_stop_mode(1);
+			state = CHARGING;
 			break;
 		}
 		default:
