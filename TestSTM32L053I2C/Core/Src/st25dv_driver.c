@@ -16,13 +16,10 @@ static bool is_io_valid(st25dv_io_t *io) {
 int32_t ST25DV_Init(st25dv_io_t *io) {
     if (!is_io_valid(io)) return -1;
 
-    // Garante que o chip não está em Low Power no início
     ST25DV_LPD_Disable(io);
 
-    // Pequeno delay para boot do chip (Tboot) [cite: 3989]
     io->delay_ms(2);
 
-    // Leitura dummy para verificar comunicação (lendo EH_CTRL_Dyn)
     uint8_t val;
     return io->i2c_read(ST25DV_ADDR_USER_DYN, ST25DV_REG_EH_CTRL_DYN, &val, 1);
 }

@@ -57,13 +57,18 @@ void Error_Handler(void);
 /* USER CODE END EFP */
 
 /* Private defines -----------------------------------------------------------*/
-#define GPO_Pin GPIO_PIN_2
-#define GPO_GPIO_Port GPIOA
-#define GPO_EXTI_IRQn EXTI2_3_IRQn
 #define ACT_Pin GPIO_PIN_3
 #define ACT_GPIO_Port GPIOA
-#define LPD_Pin GPIO_PIN_2
-#define LPD_GPIO_Port GPIOB
+#define ACT_I2C_Pin GPIO_PIN_4
+#define ACT_I2C_GPIO_Port GPIOA
+#define GPO_Pin GPIO_PIN_7
+#define GPO_GPIO_Port GPIOA
+#define GPO_EXTI_IRQn EXTI4_15_IRQn
+#define LPD_Pin GPIO_PIN_8
+#define LPD_GPIO_Port GPIOA
+#define ALERT_Pin GPIO_PIN_12
+#define ALERT_GPIO_Port GPIOA
+#define ALERT_EXTI_IRQn EXTI4_15_IRQn
 
 /* USER CODE BEGIN Private defines */
 

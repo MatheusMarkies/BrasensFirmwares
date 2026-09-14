@@ -1192,3 +1192,706 @@ arm-none-eabi-size  TestSTM32L053I2C.elf
   30456	    124	   2220	  32800	   8020	TestSTM32L053I2C.elf
 Finished building: default.size.stdout
  
+12:40:31 **** Incremental Build of configuration Debug for project TestSTM32L053I2C ****
+make -j12 all 
+arm-none-eabi-gcc "../Core/Src/main.c" -mcpu=cortex-m0plus -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32L053xx -c -I../Core/Inc -I../Drivers/STM32L0xx_HAL_Driver/Inc -I../Drivers/STM32L0xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32L0xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Core/Src/main.d" -MT"Core/Src/main.o" --specs=nano.specs -mfloat-abi=soft -mthumb -o "Core/Src/main.o"
+arm-none-eabi-gcc "../Core/Src/stm32l0xx_hal_msp.c" -mcpu=cortex-m0plus -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32L053xx -c -I../Core/Inc -I../Drivers/STM32L0xx_HAL_Driver/Inc -I../Drivers/STM32L0xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32L0xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Core/Src/stm32l0xx_hal_msp.d" -MT"Core/Src/stm32l0xx_hal_msp.o" --specs=nano.specs -mfloat-abi=soft -mthumb -o "Core/Src/stm32l0xx_hal_msp.o"
+arm-none-eabi-gcc "../Core/Src/stm32l0xx_it.c" -mcpu=cortex-m0plus -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32L053xx -c -I../Core/Inc -I../Drivers/STM32L0xx_HAL_Driver/Inc -I../Drivers/STM32L0xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32L0xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Core/Src/stm32l0xx_it.d" -MT"Core/Src/stm32l0xx_it.o" --specs=nano.specs -mfloat-abi=soft -mthumb -o "Core/Src/stm32l0xx_it.o"
+arm-none-eabi-gcc -o "TestSTM32L053I2C.elf" @"objects.list"   -mcpu=cortex-m0plus -T"D:\BrasensFirmwares\TestSTM32L053I2C\STM32L053C8TX_FLASH.ld" --specs=nosys.specs -Wl,-Map="TestSTM32L053I2C.map" -Wl,--gc-sections -static --specs=nano.specs -mfloat-abi=soft -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
+Finished building target: TestSTM32L053I2C.elf
+ 
+arm-none-eabi-size  TestSTM32L053I2C.elf 
+arm-none-eabi-objdump -h -S TestSTM32L053I2C.elf  > "TestSTM32L053I2C.list"
+   text	   data	    bss	    dec	    hex	filename
+  12560	     12	   1828	  14400	   3840	TestSTM32L053I2C.elf
+Finished building: default.size.stdout
+ 
+Finished building: TestSTM32L053I2C.list
+ 
+12:44:43 **** Incremental Build of configuration Debug for project TestSTM32L053I2C ****
+make -j12 all 
+arm-none-eabi-gcc "../Core/Src/main.c" -mcpu=cortex-m0plus -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32L053xx -c -I../Core/Inc -I../Drivers/STM32L0xx_HAL_Driver/Inc -I../Drivers/STM32L0xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32L0xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Core/Src/main.d" -MT"Core/Src/main.o" --specs=nano.specs -mfloat-abi=soft -mthumb -o "Core/Src/main.o"
+arm-none-eabi-gcc -o "TestSTM32L053I2C.elf" @"objects.list"   -mcpu=cortex-m0plus -T"D:\BrasensFirmwares\TestSTM32L053I2C\STM32L053C8TX_FLASH.ld" --specs=nosys.specs -Wl,-Map="TestSTM32L053I2C.map" -Wl,--gc-sections -static --specs=nano.specs -mfloat-abi=soft -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
+Finished building target: TestSTM32L053I2C.elf
+ 
+arm-none-eabi-size  TestSTM32L053I2C.elf 
+arm-none-eabi-objdump -h -S TestSTM32L053I2C.elf  > "TestSTM32L053I2C.list"
+   text	   data	    bss	    dec	    hex	filename
+  15712	    104	   2160	  17976	   4638	TestSTM32L053I2C.elf
+Finished building: default.size.stdout
+ 
+Finished building: TestSTM32L053I2C.list
+ 
+12:47:02 **** Build of configuration Debug for project TorquimeterReader ****
+make -j12 all 
+arm-none-eabi-gcc "../Core/Src/main.c" -mcpu=cortex-m3 -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32F103xB -DST25R500 -c -I../Core/Inc -I../Drivers/STM32F1xx_HAL_Driver/Inc -I../Drivers/STM32F1xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32F1xx/Include -I../Drivers/CMSIS/Include -I../X-CUBE-NFC12/Target -I../Middlewares/ST/rfal/Inc -I../Drivers/BSP/Components/st25r500 -I../Middlewares/ST/rfal/Src -I../Drivers/BSP/NFC12A1 -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Core/Src/main.d" -MT"Core/Src/main.o" --specs=nano.specs -mfloat-abi=soft -mthumb -o "Core/Src/main.o"
+../Core/Src/main.c:172:19: warning: 'ReadMailbox' defined but not used [-Wunused-function]
+  172 | static ReturnCode ReadMailbox(const uint8_t *uid) {
+      |                   ^~~~~~~~~~~
+arm-none-eabi-gcc -o "TorquimeterReader.elf" @"objects.list"   -mcpu=cortex-m3 -T"D:\BrasensFirmwares\NFC12A1_Test\STM32F103RBTX_FLASH.ld" --specs=nosys.specs -Wl,-Map="TorquimeterReader.map" -Wl,--gc-sections -static --specs=nano.specs -mfloat-abi=soft -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
+Finished building target: TorquimeterReader.elf
+ 
+arm-none-eabi-size  TorquimeterReader.elf 
+arm-none-eabi-objdump -h -S TorquimeterReader.elf  > "TorquimeterReader.list"
+   text	   data	    bss	    dec	    hex	filename
+  47952	    104	   5432	  53488	   d0f0	TorquimeterReader.elf
+Finished building: default.size.stdout
+ 
+Finished building: TorquimeterReader.list
+ 
+12:47:30 **** Incremental Build of configuration Debug for project TestSTM32L053I2C ****
+make -j12 all 
+arm-none-eabi-gcc "../Core/Src/main.c" -mcpu=cortex-m0plus -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32L053xx -c -I../Core/Inc -I../Drivers/STM32L0xx_HAL_Driver/Inc -I../Drivers/STM32L0xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32L0xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Core/Src/main.d" -MT"Core/Src/main.o" --specs=nano.specs -mfloat-abi=soft -mthumb -o "Core/Src/main.o"
+arm-none-eabi-gcc -o "TestSTM32L053I2C.elf" @"objects.list"   -mcpu=cortex-m0plus -T"D:\BrasensFirmwares\TestSTM32L053I2C\STM32L053C8TX_FLASH.ld" --specs=nosys.specs -Wl,-Map="TestSTM32L053I2C.map" -Wl,--gc-sections -static --specs=nano.specs -mfloat-abi=soft -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
+Finished building target: TestSTM32L053I2C.elf
+ 
+arm-none-eabi-size  TestSTM32L053I2C.elf 
+arm-none-eabi-objdump -h -S TestSTM32L053I2C.elf  > "TestSTM32L053I2C.list"
+   text	   data	    bss	    dec	    hex	filename
+  15712	    104	   2160	  17976	   4638	TestSTM32L053I2C.elf
+Finished building: default.size.stdout
+ 
+Finished building: TestSTM32L053I2C.list
+ 
+12:49:45 **** Incremental Build of configuration Debug for project TestSTM32L053I2C ****
+make -j12 all 
+arm-none-eabi-size  TestSTM32L053I2C.elf 
+   text	   data	    bss	    dec	    hex	filename
+  15712	    104	   2160	  17976	   4638	TestSTM32L053I2C.elf
+Finished building: default.size.stdout
+ 
+12:52:46 **** Incremental Build of configuration Debug for project TestSTM32L053I2C ****
+make -j12 all 
+arm-none-eabi-gcc "../Core/Src/main.c" -mcpu=cortex-m0plus -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32L053xx -c -I../Core/Inc -I../Drivers/STM32L0xx_HAL_Driver/Inc -I../Drivers/STM32L0xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32L0xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Core/Src/main.d" -MT"Core/Src/main.o" --specs=nano.specs -mfloat-abi=soft -mthumb -o "Core/Src/main.o"
+../Core/Src/main.c:636:13: warning: 'mb_was_collected' defined but not used [-Wunused-function]
+  636 | static bool mb_was_collected(void) {
+      |             ^~~~~~~~~~~~~~~~
+../Core/Src/main.c:448:13: warning: 'NFC_Arm' defined but not used [-Wunused-function]
+  448 | static bool NFC_Arm(void) {
+      |             ^~~~~~~
+../Core/Src/main.c:130:16: warning: 'prov_is_done' defined but not used [-Wunused-function]
+  130 | static uint8_t prov_is_done(void) {
+      |                ^~~~~~~~~~~~
+../Core/Src/main.c:84:16: warning: 'i2c_initialized' defined but not used [-Wunused-variable]
+   84 | static uint8_t i2c_initialized = 0;
+      |                ^~~~~~~~~~~~~~~
+arm-none-eabi-gcc -o "TestSTM32L053I2C.elf" @"objects.list"   -mcpu=cortex-m0plus -T"D:\BrasensFirmwares\TestSTM32L053I2C\STM32L053C8TX_FLASH.ld" --specs=nosys.specs -Wl,-Map="TestSTM32L053I2C.map" -Wl,--gc-sections -static --specs=nano.specs -mfloat-abi=soft -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
+Finished building target: TestSTM32L053I2C.elf
+ 
+arm-none-eabi-size  TestSTM32L053I2C.elf 
+arm-none-eabi-objdump -h -S TestSTM32L053I2C.elf  > "TestSTM32L053I2C.list"
+   text	   data	    bss	    dec	    hex	filename
+  30508	    124	   2220	  32852	   8054	TestSTM32L053I2C.elf
+Finished building: default.size.stdout
+ 
+Finished building: TestSTM32L053I2C.list
+ 
+12:55:02 **** Incremental Build of configuration Debug for project TestSTM32L053I2C ****
+make -j12 all 
+arm-none-eabi-gcc "../Core/Src/main.c" -mcpu=cortex-m0plus -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32L053xx -c -I../Core/Inc -I../Drivers/STM32L0xx_HAL_Driver/Inc -I../Drivers/STM32L0xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32L0xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Core/Src/main.d" -MT"Core/Src/main.o" --specs=nano.specs -mfloat-abi=soft -mthumb -o "Core/Src/main.o"
+arm-none-eabi-gcc -o "TestSTM32L053I2C.elf" @"objects.list"   -mcpu=cortex-m0plus -T"D:\BrasensFirmwares\TestSTM32L053I2C\STM32L053C8TX_FLASH.ld" --specs=nosys.specs -Wl,-Map="TestSTM32L053I2C.map" -Wl,--gc-sections -static --specs=nano.specs -mfloat-abi=soft -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
+Finished building target: TestSTM32L053I2C.elf
+ 
+arm-none-eabi-size  TestSTM32L053I2C.elf 
+arm-none-eabi-objdump -h -S TestSTM32L053I2C.elf  > "TestSTM32L053I2C.list"
+   text	   data	    bss	    dec	    hex	filename
+  15712	    104	   2160	  17976	   4638	TestSTM32L053I2C.elf
+Finished building: default.size.stdout
+ 
+Finished building: TestSTM32L053I2C.list
+ 
+12:59:43 **** Incremental Build of configuration Debug for project TestSTM32L053I2C ****
+make -j12 all 
+arm-none-eabi-gcc "../Core/Src/main.c" -mcpu=cortex-m0plus -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32L053xx -c -I../Core/Inc -I../Drivers/STM32L0xx_HAL_Driver/Inc -I../Drivers/STM32L0xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32L0xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Core/Src/main.d" -MT"Core/Src/main.o" --specs=nano.specs -mfloat-abi=soft -mthumb -o "Core/Src/main.o"
+arm-none-eabi-gcc -o "TestSTM32L053I2C.elf" @"objects.list"   -mcpu=cortex-m0plus -T"D:\BrasensFirmwares\TestSTM32L053I2C\STM32L053C8TX_FLASH.ld" --specs=nosys.specs -Wl,-Map="TestSTM32L053I2C.map" -Wl,--gc-sections -static --specs=nano.specs -mfloat-abi=soft -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
+Finished building target: TestSTM32L053I2C.elf
+ 
+arm-none-eabi-size  TestSTM32L053I2C.elf 
+arm-none-eabi-objdump -h -S TestSTM32L053I2C.elf  > "TestSTM32L053I2C.list"
+   text	   data	    bss	    dec	    hex	filename
+  15712	    104	   2160	  17976	   4638	TestSTM32L053I2C.elf
+Finished building: default.size.stdout
+ 
+Finished building: TestSTM32L053I2C.list
+ 
+13:00:15 **** Incremental Build of configuration Debug for project TestSTM32L053I2C ****
+make -j12 all 
+arm-none-eabi-size  TestSTM32L053I2C.elf 
+   text	   data	    bss	    dec	    hex	filename
+  15712	    104	   2160	  17976	   4638	TestSTM32L053I2C.elf
+Finished building: default.size.stdout
+ 
+13:05:47 **** Incremental Build of configuration Debug for project TestSTM32L053I2C ****
+make -j12 all 
+arm-none-eabi-gcc "../Core/Src/main.c" -mcpu=cortex-m0plus -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32L053xx -c -I../Core/Inc -I../Drivers/STM32L0xx_HAL_Driver/Inc -I../Drivers/STM32L0xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32L0xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Core/Src/main.d" -MT"Core/Src/main.o" --specs=nano.specs -mfloat-abi=soft -mthumb -o "Core/Src/main.o"
+../Core/Src/main.c: In function 'NFC_Provision':
+../Core/Src/main.c:135:26: error: 'st25_driver' undeclared (first use in this function)
+  135 |         if (ST25DV_Init(&st25_driver) != 0)
+      |                          ^~~~~~~~~~~
+../Core/Src/main.c:135:26: note: each undeclared identifier is reported only once for each function it appears in
+../Core/Src/main.c:161:9: warning: implicit declaration of function 'prov_mark_done' [-Wimplicit-function-declaration]
+  161 |         prov_mark_done();
+      |         ^~~~~~~~~~~~~~
+../Core/Src/main.c: At top level:
+../Core/Src/main.c:129:13: warning: 'EH_Set' defined but not used [-Wunused-function]
+  129 | static void EH_Set(uint8_t on) {
+      |             ^~~~~~
+make: *** [Core/Src/subdir.mk:37: Core/Src/main.o] Error 1
+"make -j12 all" terminated with exit code 2. Build might be incomplete.
+13:06:51 **** Incremental Build of configuration Debug for project TestSTM32L053I2C ****
+make -j12 all 
+arm-none-eabi-gcc "../Core/Src/main.c" -mcpu=cortex-m0plus -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32L053xx -c -I../Core/Inc -I../Drivers/STM32L0xx_HAL_Driver/Inc -I../Drivers/STM32L0xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32L0xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Core/Src/main.d" -MT"Core/Src/main.o" --specs=nano.specs -mfloat-abi=soft -mthumb -o "Core/Src/main.o"
+../Core/Src/main.c: In function 'NFC_Provision':
+../Core/Src/main.c:164:9: warning: implicit declaration of function 'prov_mark_done' [-Wimplicit-function-declaration]
+  164 |         prov_mark_done();
+      |         ^~~~~~~~~~~~~~
+../Core/Src/main.c: At top level:
+../Core/Src/main.c:132:13: warning: 'EH_Set' defined but not used [-Wunused-function]
+  132 | static void EH_Set(uint8_t on) {
+      |             ^~~~~~
+arm-none-eabi-gcc -o "TestSTM32L053I2C.elf" @"objects.list"   -mcpu=cortex-m0plus -T"D:\BrasensFirmwares\TestSTM32L053I2C\STM32L053C8TX_FLASH.ld" --specs=nosys.specs -Wl,-Map="TestSTM32L053I2C.map" -Wl,--gc-sections -static --specs=nano.specs -mfloat-abi=soft -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
+C:/ST/STM32CubeIDE_1.16.1/STM32CubeIDE/plugins/com.st.stm32cube.ide.mcu.externaltools.gnu-tools-for-stm32.13.3.rel1.win32_1.0.100.202509120712/tools/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/bin/ld.exe: ./Core/Src/main.o: in function `NFC_Provision':
+D:/BrasensFirmwares/TestSTM32L053I2C/Debug/../Core/Src/main.c:164:(.text.NFC_Provision+0xba): undefined reference to `prov_mark_done'
+collect2.exe: error: ld returned 1 exit status
+make: *** [makefile:64: TestSTM32L053I2C.elf] Error 1
+"make -j12 all" terminated with exit code 2. Build might be incomplete.
+13:07:48 **** Incremental Build of configuration Debug for project TestSTM32L053I2C ****
+make -j12 all 
+arm-none-eabi-gcc "../Core/Src/main.c" -mcpu=cortex-m0plus -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32L053xx -c -I../Core/Inc -I../Drivers/STM32L0xx_HAL_Driver/Inc -I../Drivers/STM32L0xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32L0xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Core/Src/main.d" -MT"Core/Src/main.o" --specs=nano.specs -mfloat-abi=soft -mthumb -o "Core/Src/main.o"
+../Core/Src/main.c:132:13: warning: 'EH_Set' defined but not used [-Wunused-function]
+  132 | static void EH_Set(uint8_t on) {
+      |             ^~~~~~
+arm-none-eabi-gcc -o "TestSTM32L053I2C.elf" @"objects.list"   -mcpu=cortex-m0plus -T"D:\BrasensFirmwares\TestSTM32L053I2C\STM32L053C8TX_FLASH.ld" --specs=nosys.specs -Wl,-Map="TestSTM32L053I2C.map" -Wl,--gc-sections -static --specs=nano.specs -mfloat-abi=soft -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
+Finished building target: TestSTM32L053I2C.elf
+ 
+arm-none-eabi-size  TestSTM32L053I2C.elf 
+arm-none-eabi-objdump -h -S TestSTM32L053I2C.elf  > "TestSTM32L053I2C.list"
+   text	   data	    bss	    dec	    hex	filename
+  20964	    120	   2160	  23244	   5acc	TestSTM32L053I2C.elf
+Finished building: default.size.stdout
+ 
+Finished building: TestSTM32L053I2C.list
+ 
+13:09:13 **** Incremental Build of configuration Debug for project TestSTM32L053I2C ****
+make -j12 all 
+arm-none-eabi-gcc "../Core/Src/main.c" -mcpu=cortex-m0plus -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32L053xx -c -I../Core/Inc -I../Drivers/STM32L0xx_HAL_Driver/Inc -I../Drivers/STM32L0xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32L0xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Core/Src/main.d" -MT"Core/Src/main.o" --specs=nano.specs -mfloat-abi=soft -mthumb -o "Core/Src/main.o"
+../Core/Src/main.c:132:13: warning: 'EH_Set' defined but not used [-Wunused-function]
+  132 | static void EH_Set(uint8_t on) {
+      |             ^~~~~~
+arm-none-eabi-gcc -o "TestSTM32L053I2C.elf" @"objects.list"   -mcpu=cortex-m0plus -T"D:\BrasensFirmwares\TestSTM32L053I2C\STM32L053C8TX_FLASH.ld" --specs=nosys.specs -Wl,-Map="TestSTM32L053I2C.map" -Wl,--gc-sections -static --specs=nano.specs -mfloat-abi=soft -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
+Finished building target: TestSTM32L053I2C.elf
+ 
+arm-none-eabi-size  TestSTM32L053I2C.elf 
+arm-none-eabi-objdump -h -S TestSTM32L053I2C.elf  > "TestSTM32L053I2C.list"
+   text	   data	    bss	    dec	    hex	filename
+  21184	    120	   2160	  23464	   5ba8	TestSTM32L053I2C.elf
+Finished building: default.size.stdout
+ 
+Finished building: TestSTM32L053I2C.list
+ 
+13:11:24 **** Incremental Build of configuration Debug for project TestSTM32L053I2C ****
+make -j12 all 
+arm-none-eabi-gcc "../Core/Src/main.c" -mcpu=cortex-m0plus -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32L053xx -c -I../Core/Inc -I../Drivers/STM32L0xx_HAL_Driver/Inc -I../Drivers/STM32L0xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32L0xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Core/Src/main.d" -MT"Core/Src/main.o" --specs=nano.specs -mfloat-abi=soft -mthumb -o "Core/Src/main.o"
+arm-none-eabi-gcc "../Core/Src/st25dv_driver.c" -mcpu=cortex-m0plus -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32L053xx -c -I../Core/Inc -I../Drivers/STM32L0xx_HAL_Driver/Inc -I../Drivers/STM32L0xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32L0xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Core/Src/st25dv_driver.d" -MT"Core/Src/st25dv_driver.o" --specs=nano.specs -mfloat-abi=soft -mthumb -o "Core/Src/st25dv_driver.o"
+../Core/Src/main.c:132:13: warning: 'EH_Set' defined but not used [-Wunused-function]
+  132 | static void EH_Set(uint8_t on) {
+      |             ^~~~~~
+arm-none-eabi-gcc -o "TestSTM32L053I2C.elf" @"objects.list"   -mcpu=cortex-m0plus -T"D:\BrasensFirmwares\TestSTM32L053I2C\STM32L053C8TX_FLASH.ld" --specs=nosys.specs -Wl,-Map="TestSTM32L053I2C.map" -Wl,--gc-sections -static --specs=nano.specs -mfloat-abi=soft -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
+Finished building target: TestSTM32L053I2C.elf
+ 
+arm-none-eabi-size  TestSTM32L053I2C.elf 
+arm-none-eabi-objdump -h -S TestSTM32L053I2C.elf  > "TestSTM32L053I2C.list"
+   text	   data	    bss	    dec	    hex	filename
+  20564	    120	   2160	  22844	   593c	TestSTM32L053I2C.elf
+Finished building: default.size.stdout
+ 
+Finished building: TestSTM32L053I2C.list
+ 
+13:13:27 **** Incremental Build of configuration Debug for project TestSTM32L053I2C ****
+make -j12 all 
+arm-none-eabi-gcc "../Core/Src/main.c" -mcpu=cortex-m0plus -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32L053xx -c -I../Core/Inc -I../Drivers/STM32L0xx_HAL_Driver/Inc -I../Drivers/STM32L0xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32L0xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Core/Src/main.d" -MT"Core/Src/main.o" --specs=nano.specs -mfloat-abi=soft -mthumb -o "Core/Src/main.o"
+../Core/Src/main.c:135:13: warning: 'EH_Set' defined but not used [-Wunused-function]
+  135 | static void EH_Set(uint8_t on) {
+      |             ^~~~~~
+arm-none-eabi-gcc -o "TestSTM32L053I2C.elf" @"objects.list"   -mcpu=cortex-m0plus -T"D:\BrasensFirmwares\TestSTM32L053I2C\STM32L053C8TX_FLASH.ld" --specs=nosys.specs -Wl,-Map="TestSTM32L053I2C.map" -Wl,--gc-sections -static --specs=nano.specs -mfloat-abi=soft -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
+Finished building target: TestSTM32L053I2C.elf
+ 
+arm-none-eabi-size  TestSTM32L053I2C.elf 
+arm-none-eabi-objdump -h -S TestSTM32L053I2C.elf  > "TestSTM32L053I2C.list"
+   text	   data	    bss	    dec	    hex	filename
+  21016	    120	   2160	  23296	   5b00	TestSTM32L053I2C.elf
+Finished building: default.size.stdout
+ 
+Finished building: TestSTM32L053I2C.list
+ 
+13:14:23 **** Incremental Build of configuration Debug for project TestSTM32L053I2C ****
+make -j12 all 
+arm-none-eabi-gcc "../Core/Src/main.c" -mcpu=cortex-m0plus -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32L053xx -c -I../Core/Inc -I../Drivers/STM32L0xx_HAL_Driver/Inc -I../Drivers/STM32L0xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32L0xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Core/Src/main.d" -MT"Core/Src/main.o" --specs=nano.specs -mfloat-abi=soft -mthumb -o "Core/Src/main.o"
+../Core/Src/main.c:135:13: warning: 'EH_Set' defined but not used [-Wunused-function]
+  135 | static void EH_Set(uint8_t on) {
+      |             ^~~~~~
+arm-none-eabi-gcc -o "TestSTM32L053I2C.elf" @"objects.list"   -mcpu=cortex-m0plus -T"D:\BrasensFirmwares\TestSTM32L053I2C\STM32L053C8TX_FLASH.ld" --specs=nosys.specs -Wl,-Map="TestSTM32L053I2C.map" -Wl,--gc-sections -static --specs=nano.specs -mfloat-abi=soft -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
+Finished building target: TestSTM32L053I2C.elf
+ 
+arm-none-eabi-size  TestSTM32L053I2C.elf 
+arm-none-eabi-objdump -h -S TestSTM32L053I2C.elf  > "TestSTM32L053I2C.list"
+   text	   data	    bss	    dec	    hex	filename
+  21220	    120	   2160	  23500	   5bcc	TestSTM32L053I2C.elf
+Finished building: default.size.stdout
+ 
+Finished building: TestSTM32L053I2C.list
+ 
+13:15:43 **** Incremental Build of configuration Debug for project TestSTM32L053I2C ****
+make -j12 all 
+arm-none-eabi-gcc "../Core/Src/main.c" -mcpu=cortex-m0plus -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32L053xx -c -I../Core/Inc -I../Drivers/STM32L0xx_HAL_Driver/Inc -I../Drivers/STM32L0xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32L0xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Core/Src/main.d" -MT"Core/Src/main.o" --specs=nano.specs -mfloat-abi=soft -mthumb -o "Core/Src/main.o"
+arm-none-eabi-gcc -o "TestSTM32L053I2C.elf" @"objects.list"   -mcpu=cortex-m0plus -T"D:\BrasensFirmwares\TestSTM32L053I2C\STM32L053C8TX_FLASH.ld" --specs=nosys.specs -Wl,-Map="TestSTM32L053I2C.map" -Wl,--gc-sections -static --specs=nano.specs -mfloat-abi=soft -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
+Finished building target: TestSTM32L053I2C.elf
+ 
+arm-none-eabi-size  TestSTM32L053I2C.elf 
+arm-none-eabi-objdump -h -S TestSTM32L053I2C.elf  > "TestSTM32L053I2C.list"
+   text	   data	    bss	    dec	    hex	filename
+  21316	    120	   2160	  23596	   5c2c	TestSTM32L053I2C.elf
+Finished building: default.size.stdout
+ 
+Finished building: TestSTM32L053I2C.list
+ 
+13:20:11 **** Incremental Build of configuration Debug for project TestSTM32L053I2C ****
+make -j12 all 
+arm-none-eabi-gcc "../Core/Src/main.c" -mcpu=cortex-m0plus -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32L053xx -c -I../Core/Inc -I../Drivers/STM32L0xx_HAL_Driver/Inc -I../Drivers/STM32L0xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32L0xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Core/Src/main.d" -MT"Core/Src/main.o" --specs=nano.specs -mfloat-abi=soft -mthumb -o "Core/Src/main.o"
+../Core/Src/main.c: In function 'main':
+../Core/Src/main.c:227:25: warning: implicit declaration of function 'Set_MSI_Range' [-Wimplicit-function-declaration]
+  227 |                         Set_MSI_Range(MSI_RANGE_2MHZ);
+      |                         ^~~~~~~~~~~~~
+../Core/Src/main.c:227:39: error: 'MSI_RANGE_2MHZ' undeclared (first use in this function)
+  227 |                         Set_MSI_Range(MSI_RANGE_2MHZ);
+      |                                       ^~~~~~~~~~~~~~
+../Core/Src/main.c:227:39: note: each undeclared identifier is reported only once for each function it appears in
+../Core/Src/main.c:228:25: warning: implicit declaration of function 'MEAS_ON' [-Wimplicit-function-declaration]
+  228 |                         MEAS_ON();
+      |                         ^~~~~~~
+../Core/Src/main.c:231:25: warning: implicit declaration of function 'peripherals_wake' [-Wimplicit-function-declaration]
+  231 |                         peripherals_wake();
+      |                         ^~~~~~~~~~~~~~~~
+../Core/Src/main.c:237:33: error: 'isConfigured' undeclared (first use in this function)
+  237 |                                 isConfigured = 1;
+      |                                 ^~~~~~~~~~~~
+make: *** [Core/Src/subdir.mk:37: Core/Src/main.o] Error 1
+"make -j12 all" terminated with exit code 2. Build might be incomplete.
+13:20:21 **** Incremental Build of configuration Debug for project TestSTM32L053I2C ****
+make -j12 all 
+arm-none-eabi-gcc "../Core/Src/main.c" -mcpu=cortex-m0plus -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32L053xx -c -I../Core/Inc -I../Drivers/STM32L0xx_HAL_Driver/Inc -I../Drivers/STM32L0xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32L0xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Core/Src/main.d" -MT"Core/Src/main.o" --specs=nano.specs -mfloat-abi=soft -mthumb -o "Core/Src/main.o"
+arm-none-eabi-gcc -o "TestSTM32L053I2C.elf" @"objects.list"   -mcpu=cortex-m0plus -T"D:\BrasensFirmwares\TestSTM32L053I2C\STM32L053C8TX_FLASH.ld" --specs=nosys.specs -Wl,-Map="TestSTM32L053I2C.map" -Wl,--gc-sections -static --specs=nano.specs -mfloat-abi=soft -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
+Finished building target: TestSTM32L053I2C.elf
+ 
+arm-none-eabi-size  TestSTM32L053I2C.elf 
+arm-none-eabi-objdump -h -S TestSTM32L053I2C.elf  > "TestSTM32L053I2C.list"
+   text	   data	    bss	    dec	    hex	filename
+  21424	    124	   2164	  23712	   5ca0	TestSTM32L053I2C.elf
+Finished building: default.size.stdout
+ 
+Finished building: TestSTM32L053I2C.list
+ 
+13:22:07 **** Incremental Build of configuration Debug for project TestSTM32L053I2C ****
+make -j12 all 
+arm-none-eabi-gcc "../Core/Src/main.c" -mcpu=cortex-m0plus -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32L053xx -c -I../Core/Inc -I../Drivers/STM32L0xx_HAL_Driver/Inc -I../Drivers/STM32L0xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32L0xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Core/Src/main.d" -MT"Core/Src/main.o" --specs=nano.specs -mfloat-abi=soft -mthumb -o "Core/Src/main.o"
+arm-none-eabi-gcc -o "TestSTM32L053I2C.elf" @"objects.list"   -mcpu=cortex-m0plus -T"D:\BrasensFirmwares\TestSTM32L053I2C\STM32L053C8TX_FLASH.ld" --specs=nosys.specs -Wl,-Map="TestSTM32L053I2C.map" -Wl,--gc-sections -static --specs=nano.specs -mfloat-abi=soft -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
+Finished building target: TestSTM32L053I2C.elf
+ 
+arm-none-eabi-size  TestSTM32L053I2C.elf 
+arm-none-eabi-objdump -h -S TestSTM32L053I2C.elf  > "TestSTM32L053I2C.list"
+   text	   data	    bss	    dec	    hex	filename
+  21484	    124	   2164	  23772	   5cdc	TestSTM32L053I2C.elf
+Finished building: default.size.stdout
+ 
+Finished building: TestSTM32L053I2C.list
+ 
+13:26:57 **** Incremental Build of configuration Debug for project TestSTM32L053I2C ****
+make -j12 all 
+arm-none-eabi-gcc "../Core/Src/main.c" -mcpu=cortex-m0plus -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32L053xx -c -I../Core/Inc -I../Drivers/STM32L0xx_HAL_Driver/Inc -I../Drivers/STM32L0xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32L0xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Core/Src/main.d" -MT"Core/Src/main.o" --specs=nano.specs -mfloat-abi=soft -mthumb -o "Core/Src/main.o"
+arm-none-eabi-gcc -o "TestSTM32L053I2C.elf" @"objects.list"   -mcpu=cortex-m0plus -T"D:\BrasensFirmwares\TestSTM32L053I2C\STM32L053C8TX_FLASH.ld" --specs=nosys.specs -Wl,-Map="TestSTM32L053I2C.map" -Wl,--gc-sections -static --specs=nano.specs -mfloat-abi=soft -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
+Finished building target: TestSTM32L053I2C.elf
+ 
+arm-none-eabi-size  TestSTM32L053I2C.elf 
+arm-none-eabi-objdump -h -S TestSTM32L053I2C.elf  > "TestSTM32L053I2C.list"
+   text	   data	    bss	    dec	    hex	filename
+  21524	    124	   2164	  23812	   5d04	TestSTM32L053I2C.elf
+Finished building: default.size.stdout
+ 
+Finished building: TestSTM32L053I2C.list
+ 
+13:32:49 **** Incremental Build of configuration Debug for project TestSTM32L053I2C ****
+make -j12 all 
+arm-none-eabi-gcc "../Core/Src/main.c" -mcpu=cortex-m0plus -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32L053xx -c -I../Core/Inc -I../Drivers/STM32L0xx_HAL_Driver/Inc -I../Drivers/STM32L0xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32L0xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Core/Src/main.d" -MT"Core/Src/main.o" --specs=nano.specs -mfloat-abi=soft -mthumb -o "Core/Src/main.o"
+../Core/Src/main.c: In function 'EH_Set':
+../Core/Src/main.c:60:85: error: expected ';' before '}' token
+   60 | #define I2C_PULLUP_ON()   {HAL_GPIO_WritePin(ACT_GPIO_Port, ACT_Pin, GPIO_PIN_RESET)}
+      |                                                                                     ^
+../Core/Src/main.c:162:9: note: in expansion of macro 'I2C_PULLUP_ON'
+  162 |         I2C_PULLUP_ON();
+      |         ^~~~~~~~~~~~~
+../Core/Src/main.c:61:83: error: expected ';' before '}' token
+   61 | #define I2C_PULLUP_OFF()  {HAL_GPIO_WritePin(ACT_GPIO_Port, ACT_Pin, GPIO_PIN_SET)}
+      |                                                                                   ^
+../Core/Src/main.c:169:9: note: in expansion of macro 'I2C_PULLUP_OFF'
+  169 |         I2C_PULLUP_OFF();
+      |         ^~~~~~~~~~~~~~
+../Core/Src/main.c: In function 'NFC_Provision':
+../Core/Src/main.c:60:85: error: expected ';' before '}' token
+   60 | #define I2C_PULLUP_ON()   {HAL_GPIO_WritePin(ACT_GPIO_Port, ACT_Pin, GPIO_PIN_RESET)}
+      |                                                                                     ^
+../Core/Src/main.c:174:9: note: in expansion of macro 'I2C_PULLUP_ON'
+  174 |         I2C_PULLUP_ON();
+      |         ^~~~~~~~~~~~~
+../Core/Src/main.c:61:83: error: expected ';' before '}' token
+   61 | #define I2C_PULLUP_OFF()  {HAL_GPIO_WritePin(ACT_GPIO_Port, ACT_Pin, GPIO_PIN_SET)}
+      |                                                                                   ^
+../Core/Src/main.c:206:9: note: in expansion of macro 'I2C_PULLUP_OFF'
+  206 |         I2C_PULLUP_OFF();
+      |         ^~~~~~~~~~~~~~
+make: *** [Core/Src/subdir.mk:37: Core/Src/main.o] Error 1
+"make -j12 all" terminated with exit code 2. Build might be incomplete.
+13:34:17 **** Incremental Build of configuration Debug for project TestSTM32L053I2C ****
+make -j12 all 
+arm-none-eabi-gcc "../Core/Src/main.c" -mcpu=cortex-m0plus -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32L053xx -c -I../Core/Inc -I../Drivers/STM32L0xx_HAL_Driver/Inc -I../Drivers/STM32L0xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32L0xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Core/Src/main.d" -MT"Core/Src/main.o" --specs=nano.specs -mfloat-abi=soft -mthumb -o "Core/Src/main.o"
+In file included from ../Drivers/CMSIS/Device/ST/STM32L0xx/Include/stm32l0xx.h:141,
+                 from ../Drivers/STM32L0xx_HAL_Driver/Inc/stm32l0xx_hal_def.h:29,
+                 from ../Drivers/STM32L0xx_HAL_Driver/Inc/stm32l0xx_hal_rcc.h:27,
+                 from ../Core/Inc/stm32l0xx_hal_conf.h:188,
+                 from ../Drivers/STM32L0xx_HAL_Driver/Inc/stm32l0xx_hal.h:29,
+                 from ../Core/Inc/main.h:30,
+                 from ../Core/Src/main.c:20:
+../Drivers/CMSIS/Device/ST/STM32L0xx/Include/stm32l053xx.h:741:29: error: expected declaration specifiers or '...' before '(' token
+  741 | #define GPIOA               ((GPIO_TypeDef *) GPIOA_BASE)
+      |                             ^
+../Core/Inc/main.h:61:23: note: in expansion of macro 'GPIOA'
+   61 | #define ACT_GPIO_Port GPIOA
+      |                       ^~~~~
+../Core/Src/main.c:62:23: note: in expansion of macro 'ACT_GPIO_Port'
+   62 |     HAL_GPIO_WritePin(ACT_GPIO_Port, ACT_Pin, GPIO_PIN_SET);
+      |                       ^~~~~~~~~~~~~
+In file included from ../Core/Inc/stm32l0xx_hal_conf.h:196:
+../Drivers/STM32L0xx_HAL_Driver/Inc/stm32l0xx_hal_gpio.h:107:36: error: expected declaration specifiers or '...' before '(' token
+  107 | #define GPIO_PIN_3                 (0x0008U)  /* Pin 3 selected    */
+      |                                    ^
+../Core/Inc/main.h:60:17: note: in expansion of macro 'GPIO_PIN_3'
+   60 | #define ACT_Pin GPIO_PIN_3
+      |                 ^~~~~~~~~~
+../Core/Src/main.c:62:38: note: in expansion of macro 'ACT_Pin'
+   62 |     HAL_GPIO_WritePin(ACT_GPIO_Port, ACT_Pin, GPIO_PIN_SET);
+      |                                      ^~~~~~~
+../Core/Src/main.c:62:47: error: expected declaration specifiers or '...' before 'GPIO_PIN_SET'
+   62 |     HAL_GPIO_WritePin(ACT_GPIO_Port, ACT_Pin, GPIO_PIN_SET);
+      |                                               ^~~~~~~~~~~~
+../Drivers/CMSIS/Device/ST/STM32L0xx/Include/stm32l053xx.h:741:29: error: expected declaration specifiers or '...' before '(' token
+  741 | #define GPIOA               ((GPIO_TypeDef *) GPIOA_BASE)
+      |                             ^
+../Core/Src/main.c:63:23: note: in expansion of macro 'GPIOA'
+   63 |     HAL_GPIO_WritePin(GPIOA, LPD_Pin, GPIO_PIN_RESET);
+      |                       ^~~~~
+../Drivers/STM32L0xx_HAL_Driver/Inc/stm32l0xx_hal_gpio.h:112:36: error: expected declaration specifiers or '...' before '(' token
+  112 | #define GPIO_PIN_8                 (0x0100U)  /* Pin 8 selected    */
+      |                                    ^
+../Core/Inc/main.h:67:17: note: in expansion of macro 'GPIO_PIN_8'
+   67 | #define LPD_Pin GPIO_PIN_8
+      |                 ^~~~~~~~~~
+../Core/Src/main.c:63:30: note: in expansion of macro 'LPD_Pin'
+   63 |     HAL_GPIO_WritePin(GPIOA, LPD_Pin, GPIO_PIN_RESET);
+      |                              ^~~~~~~
+../Core/Src/main.c:63:39: error: expected declaration specifiers or '...' before 'GPIO_PIN_RESET'
+   63 |     HAL_GPIO_WritePin(GPIOA, LPD_Pin, GPIO_PIN_RESET);
+      |                                       ^~~~~~~~~~~~~~
+../Core/Src/main.c:64:15: error: expected declaration specifiers or '...' before numeric constant
+   64 |     HAL_Delay(1);
+      |               ^
+../Core/Src/main.c:65:1: error: expected identifier or '(' before '}' token
+   65 | } while(0)
+      | ^
+../Core/Src/main.c:65:3: error: expected identifier or '(' before 'while'
+   65 | } while(0)
+      |   ^~~~~
+../Core/Src/main.c: In function 'Enter_Sleep_Mode':
+../Core/Src/main.c:103:25: error: 'hi2c1' undeclared (first use in this function)
+  103 |         HAL_I2C_DeInit(&hi2c1);
+      |                         ^~~~~
+../Core/Src/main.c:103:25: note: each undeclared identifier is reported only once for each function it appears in
+../Core/Src/main.c: In function 'platform_i2c_write':
+../Core/Src/main.c:128:45: error: 'hi2c1' undeclared (first use in this function)
+  128 |                 status = HAL_I2C_Mem_Write(&hi2c1, dev_addr, reg, I2C_MEMADD_SIZE_16BIT,
+      |                                             ^~~~~
+../Core/Src/main.c: In function 'platform_i2c_read':
+../Core/Src/main.c:147:44: error: 'hi2c1' undeclared (first use in this function)
+  147 |                 status = HAL_I2C_Mem_Read(&hi2c1, dev_addr, reg, I2C_MEMADD_SIZE_16BIT,
+      |                                            ^~~~~
+../Core/Src/main.c: In function 'EH_Set':
+../Core/Src/main.c:177:1: error: expected 'while' before 'static'
+  177 | static bool NFC_Provision(void) {
+      | ^~~~~~
+../Core/Src/main.c:584:1: error: expected declaration or statement at end of input
+  584 | }
+      | ^
+../Core/Src/main.c: At top level:
+../Core/Src/main.c:91:13: warning: 'MX_GPIO_Init' declared 'static' but never defined [-Wunused-function]
+   91 | static void MX_GPIO_Init(void);
+      |             ^~~~~~~~~~~~
+../Core/Src/main.c:92:13: warning: 'MX_I2C1_Init' declared 'static' but never defined [-Wunused-function]
+   92 | static void MX_I2C1_Init(void);
+      |             ^~~~~~~~~~~~
+../Core/Src/main.c:93:13: warning: 'MX_USART1_UART_Init' declared 'static' but never defined [-Wunused-function]
+   93 | static void MX_USART1_UART_Init(void);
+      |             ^~~~~~~~~~~~~~~~~~~
+../Core/Src/main.c:94:13: warning: 'MX_RTC_Init' declared 'static' but never defined [-Wunused-function]
+   94 | static void MX_RTC_Init(void);
+      |             ^~~~~~~~~~~
+../Core/Src/main.c:165:13: warning: 'EH_Set' defined but not used [-Wunused-function]
+  165 | static void EH_Set(uint8_t on) {
+      |             ^~~~~~
+make: *** [Core/Src/subdir.mk:37: Core/Src/main.o] Error 1
+"make -j12 all" terminated with exit code 2. Build might be incomplete.
+13:34:49 **** Incremental Build of configuration Debug for project TestSTM32L053I2C ****
+make -j12 all 
+arm-none-eabi-gcc "../Core/Src/main.c" -mcpu=cortex-m0plus -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32L053xx -c -I../Core/Inc -I../Drivers/STM32L0xx_HAL_Driver/Inc -I../Drivers/STM32L0xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32L0xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Core/Src/main.d" -MT"Core/Src/main.o" --specs=nano.specs -mfloat-abi=soft -mthumb -o "Core/Src/main.o"
+../Core/Src/main.c: In function 'EH_Set':
+../Core/Src/main.c:61:109: error: expected ';' before '}' token
+   61 | #define I2C_PULLUP_OFF() do {HAL_I2C_DeInit(&hi2c1); HAL_GPIO_WritePin(ACT_GPIO_Port, ACT_Pin, GPIO_PIN_SET)} while(0)
+      |                                                                                                             ^
+../Core/Src/main.c:169:9: note: in expansion of macro 'I2C_PULLUP_OFF'
+  169 |         I2C_PULLUP_OFF();
+      |         ^~~~~~~~~~~~~~
+../Core/Src/main.c: In function 'NFC_Provision':
+../Core/Src/main.c:61:109: error: expected ';' before '}' token
+   61 | #define I2C_PULLUP_OFF() do {HAL_I2C_DeInit(&hi2c1); HAL_GPIO_WritePin(ACT_GPIO_Port, ACT_Pin, GPIO_PIN_SET)} while(0)
+      |                                                                                                             ^
+../Core/Src/main.c:206:9: note: in expansion of macro 'I2C_PULLUP_OFF'
+  206 |         I2C_PULLUP_OFF();
+      |         ^~~~~~~~~~~~~~
+make: *** [Core/Src/subdir.mk:37: Core/Src/main.o] Error 1
+"make -j12 all" terminated with exit code 2. Build might be incomplete.
+13:36:18 **** Incremental Build of configuration Debug for project TestSTM32L053I2C ****
+make -j12 all 
+arm-none-eabi-gcc "../Core/Src/main.c" -mcpu=cortex-m0plus -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32L053xx -c -I../Core/Inc -I../Drivers/STM32L0xx_HAL_Driver/Inc -I../Drivers/STM32L0xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32L0xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Core/Src/main.d" -MT"Core/Src/main.o" --specs=nano.specs -mfloat-abi=soft -mthumb -o "Core/Src/main.o"
+arm-none-eabi-gcc -o "TestSTM32L053I2C.elf" @"objects.list"   -mcpu=cortex-m0plus -T"D:\BrasensFirmwares\TestSTM32L053I2C\STM32L053C8TX_FLASH.ld" --specs=nosys.specs -Wl,-Map="TestSTM32L053I2C.map" -Wl,--gc-sections -static --specs=nano.specs -mfloat-abi=soft -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
+Finished building target: TestSTM32L053I2C.elf
+ 
+arm-none-eabi-size  TestSTM32L053I2C.elf 
+arm-none-eabi-objdump -h -S TestSTM32L053I2C.elf  > "TestSTM32L053I2C.list"
+   text	   data	    bss	    dec	    hex	filename
+  22180	    124	   2164	  24468	   5f94	TestSTM32L053I2C.elf
+Finished building: default.size.stdout
+ 
+Finished building: TestSTM32L053I2C.list
+ 
+13:38:52 **** Incremental Build of configuration Debug for project TestSTM32L053I2C ****
+make -j12 all 
+arm-none-eabi-gcc "../Core/Src/main.c" -mcpu=cortex-m0plus -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32L053xx -c -I../Core/Inc -I../Drivers/STM32L0xx_HAL_Driver/Inc -I../Drivers/STM32L0xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32L0xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Core/Src/main.d" -MT"Core/Src/main.o" --specs=nano.specs -mfloat-abi=soft -mthumb -o "Core/Src/main.o"
+arm-none-eabi-gcc -o "TestSTM32L053I2C.elf" @"objects.list"   -mcpu=cortex-m0plus -T"D:\BrasensFirmwares\TestSTM32L053I2C\STM32L053C8TX_FLASH.ld" --specs=nosys.specs -Wl,-Map="TestSTM32L053I2C.map" -Wl,--gc-sections -static --specs=nano.specs -mfloat-abi=soft -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
+Finished building target: TestSTM32L053I2C.elf
+ 
+arm-none-eabi-size  TestSTM32L053I2C.elf 
+arm-none-eabi-objdump -h -S TestSTM32L053I2C.elf  > "TestSTM32L053I2C.list"
+   text	   data	    bss	    dec	    hex	filename
+  22932	    124	   2164	  25220	   6284	TestSTM32L053I2C.elf
+Finished building: default.size.stdout
+ 
+Finished building: TestSTM32L053I2C.list
+ 
+13:39:52 **** Incremental Build of configuration Debug for project TestSTM32L053I2C ****
+make -j12 all 
+arm-none-eabi-gcc "../Core/Src/main.c" -mcpu=cortex-m0plus -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32L053xx -c -I../Core/Inc -I../Drivers/STM32L0xx_HAL_Driver/Inc -I../Drivers/STM32L0xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32L0xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Core/Src/main.d" -MT"Core/Src/main.o" --specs=nano.specs -mfloat-abi=soft -mthumb -o "Core/Src/main.o"
+arm-none-eabi-gcc -o "TestSTM32L053I2C.elf" @"objects.list"   -mcpu=cortex-m0plus -T"D:\BrasensFirmwares\TestSTM32L053I2C\STM32L053C8TX_FLASH.ld" --specs=nosys.specs -Wl,-Map="TestSTM32L053I2C.map" -Wl,--gc-sections -static --specs=nano.specs -mfloat-abi=soft -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
+Finished building target: TestSTM32L053I2C.elf
+ 
+arm-none-eabi-size  TestSTM32L053I2C.elf 
+arm-none-eabi-objdump -h -S TestSTM32L053I2C.elf  > "TestSTM32L053I2C.list"
+   text	   data	    bss	    dec	    hex	filename
+  22984	    124	   2164	  25272	   62b8	TestSTM32L053I2C.elf
+Finished building: default.size.stdout
+ 
+Finished building: TestSTM32L053I2C.list
+ 
+13:41:10 **** Incremental Build of configuration Debug for project TestSTM32L053I2C ****
+make -j12 all 
+arm-none-eabi-gcc "../Core/Src/main.c" -mcpu=cortex-m0plus -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32L053xx -c -I../Core/Inc -I../Drivers/STM32L0xx_HAL_Driver/Inc -I../Drivers/STM32L0xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32L0xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Core/Src/main.d" -MT"Core/Src/main.o" --specs=nano.specs -mfloat-abi=soft -mthumb -o "Core/Src/main.o"
+arm-none-eabi-gcc -o "TestSTM32L053I2C.elf" @"objects.list"   -mcpu=cortex-m0plus -T"D:\BrasensFirmwares\TestSTM32L053I2C\STM32L053C8TX_FLASH.ld" --specs=nosys.specs -Wl,-Map="TestSTM32L053I2C.map" -Wl,--gc-sections -static --specs=nano.specs -mfloat-abi=soft -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
+Finished building target: TestSTM32L053I2C.elf
+ 
+arm-none-eabi-size  TestSTM32L053I2C.elf 
+arm-none-eabi-objdump -h -S TestSTM32L053I2C.elf  > "TestSTM32L053I2C.list"
+   text	   data	    bss	    dec	    hex	filename
+  22992	    124	   2164	  25280	   62c0	TestSTM32L053I2C.elf
+Finished building: default.size.stdout
+ 
+Finished building: TestSTM32L053I2C.list
+ 
+13:42:59 **** Incremental Build of configuration Debug for project TestSTM32L053I2C ****
+make -j12 all 
+arm-none-eabi-gcc "../Core/Src/main.c" -mcpu=cortex-m0plus -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32L053xx -c -I../Core/Inc -I../Drivers/STM32L0xx_HAL_Driver/Inc -I../Drivers/STM32L0xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32L0xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Core/Src/main.d" -MT"Core/Src/main.o" --specs=nano.specs -mfloat-abi=soft -mthumb -o "Core/Src/main.o"
+arm-none-eabi-gcc -o "TestSTM32L053I2C.elf" @"objects.list"   -mcpu=cortex-m0plus -T"D:\BrasensFirmwares\TestSTM32L053I2C\STM32L053C8TX_FLASH.ld" --specs=nosys.specs -Wl,-Map="TestSTM32L053I2C.map" -Wl,--gc-sections -static --specs=nano.specs -mfloat-abi=soft -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
+Finished building target: TestSTM32L053I2C.elf
+ 
+arm-none-eabi-size  TestSTM32L053I2C.elf 
+arm-none-eabi-objdump -h -S TestSTM32L053I2C.elf  > "TestSTM32L053I2C.list"
+   text	   data	    bss	    dec	    hex	filename
+  23004	    124	   2164	  25292	   62cc	TestSTM32L053I2C.elf
+Finished building: default.size.stdout
+ 
+Finished building: TestSTM32L053I2C.list
+ 
+13:45:45 **** Incremental Build of configuration Debug for project TestSTM32L053I2C ****
+make -j12 all 
+arm-none-eabi-gcc "../Core/Src/main.c" -mcpu=cortex-m0plus -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32L053xx -c -I../Core/Inc -I../Drivers/STM32L0xx_HAL_Driver/Inc -I../Drivers/STM32L0xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32L0xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Core/Src/main.d" -MT"Core/Src/main.o" --specs=nano.specs -mfloat-abi=soft -mthumb -o "Core/Src/main.o"
+arm-none-eabi-gcc -o "TestSTM32L053I2C.elf" @"objects.list"   -mcpu=cortex-m0plus -T"D:\BrasensFirmwares\TestSTM32L053I2C\STM32L053C8TX_FLASH.ld" --specs=nosys.specs -Wl,-Map="TestSTM32L053I2C.map" -Wl,--gc-sections -static --specs=nano.specs -mfloat-abi=soft -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
+Finished building target: TestSTM32L053I2C.elf
+ 
+arm-none-eabi-size  TestSTM32L053I2C.elf 
+arm-none-eabi-objdump -h -S TestSTM32L053I2C.elf  > "TestSTM32L053I2C.list"
+   text	   data	    bss	    dec	    hex	filename
+  23008	    124	   2164	  25296	   62d0	TestSTM32L053I2C.elf
+Finished building: default.size.stdout
+ 
+Finished building: TestSTM32L053I2C.list
+ 
+16:14:36 **** Incremental Build of configuration Debug for project TestSTM32L053I2C ****
+make -j12 all 
+arm-none-eabi-gcc "../Core/Src/main.c" -mcpu=cortex-m0plus -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32L053xx -c -I../Core/Inc -I../Drivers/STM32L0xx_HAL_Driver/Inc -I../Drivers/STM32L0xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32L0xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Core/Src/main.d" -MT"Core/Src/main.o" --specs=nano.specs -mfloat-abi=soft -mthumb -o "Core/Src/main.o"
+../Core/Src/main.c:198:42: error: 'platform_i2c_write' undeclared here (not in a function)
+  198 | st25dv_io_t st25_driver = { .i2c_write = platform_i2c_write, .i2c_read =
+      |                                          ^~~~~~~~~~~~~~~~~~
+../Core/Src/main.c:199:17: error: 'platform_i2c_read' undeclared here (not in a function)
+  199 |                 platform_i2c_read, .delay_ms = platform_delay };
+      |                 ^~~~~~~~~~~~~~~~~
+make: *** [Core/Src/subdir.mk:37: Core/Src/main.o] Error 1
+"make -j12 all" terminated with exit code 2. Build might be incomplete.
+16:14:52 **** Incremental Build of configuration Debug for project TestSTM32L053I2C ****
+make -j12 all 
+arm-none-eabi-gcc "../Core/Src/main.c" -mcpu=cortex-m0plus -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32L053xx -c -I../Core/Inc -I../Drivers/STM32L0xx_HAL_Driver/Inc -I../Drivers/STM32L0xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32L0xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Core/Src/main.d" -MT"Core/Src/main.o" --specs=nano.specs -mfloat-abi=soft -mthumb -o "Core/Src/main.o"
+arm-none-eabi-gcc -o "TestSTM32L053I2C.elf" @"objects.list"   -mcpu=cortex-m0plus -T"D:\BrasensFirmwares\TestSTM32L053I2C\STM32L053C8TX_FLASH.ld" --specs=nosys.specs -Wl,-Map="TestSTM32L053I2C.map" -Wl,--gc-sections -static --specs=nano.specs -mfloat-abi=soft -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
+Finished building target: TestSTM32L053I2C.elf
+ 
+arm-none-eabi-size  TestSTM32L053I2C.elf 
+arm-none-eabi-objdump -h -S TestSTM32L053I2C.elf  > "TestSTM32L053I2C.list"
+   text	   data	    bss	    dec	    hex	filename
+  24864	    124	   2172	  27160	   6a18	TestSTM32L053I2C.elf
+Finished building: default.size.stdout
+ 
+Finished building: TestSTM32L053I2C.list
+ 
+16:38:24 **** Incremental Build of configuration Debug for project TestSTM32L053I2C ****
+make -j12 all 
+arm-none-eabi-gcc "../Core/Src/main.c" -mcpu=cortex-m0plus -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32L053xx -c -I../Core/Inc -I../Drivers/STM32L0xx_HAL_Driver/Inc -I../Drivers/STM32L0xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32L0xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Core/Src/main.d" -MT"Core/Src/main.o" --specs=nano.specs -mfloat-abi=soft -mthumb -o "Core/Src/main.o"
+../Core/Src/main.c: In function 'ADS1115_Init':
+../Core/Src/main.c:165:46: error: 'gpo_rd' undeclared (first use in this function)
+  165 |         DEBUG_PRINT("ADS1115 Started! \r\n", gpo_rd);
+      |                                              ^~~~~~
+../Core/Src/main.c:49:33: note: in definition of macro 'DEBUG_PRINT'
+   49 | #define DEBUG_PRINT(...) printf(__VA_ARGS__)
+      |                                 ^~~~~~~~~~~
+../Core/Src/main.c:165:46: note: each undeclared identifier is reported only once for each function it appears in
+  165 |         DEBUG_PRINT("ADS1115 Started! \r\n", gpo_rd);
+      |                                              ^~~~~~
+../Core/Src/main.c:49:33: note: in definition of macro 'DEBUG_PRINT'
+   49 | #define DEBUG_PRINT(...) printf(__VA_ARGS__)
+      |                                 ^~~~~~~~~~~
+../Core/Src/main.c: In function 'main':
+../Core/Src/main.c:462:46: error: 'delta_bits' undeclared (first use in this function)
+  462 |                         int32_t strain_uE = (delta_bits * USTRAIN_PER_BIT_x1000) / 1000;
+      |                                              ^~~~~~~~~~
+../Core/Src/main.c:462:59: error: 'USTRAIN_PER_BIT_x1000' undeclared (first use in this function)
+  462 |                         int32_t strain_uE = (delta_bits * USTRAIN_PER_BIT_x1000) / 1000;
+      |                                                           ^~~~~~~~~~~~~~~~~~~~~
+make: *** [Core/Src/subdir.mk:37: Core/Src/main.o] Error 1
+"make -j12 all" terminated with exit code 2. Build might be incomplete.
+16:38:41 **** Incremental Build of configuration Debug for project TestSTM32L053I2C ****
+make -j12 all 
+arm-none-eabi-gcc "../Core/Src/main.c" -mcpu=cortex-m0plus -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32L053xx -c -I../Core/Inc -I../Drivers/STM32L0xx_HAL_Driver/Inc -I../Drivers/STM32L0xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32L0xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Core/Src/main.d" -MT"Core/Src/main.o" --specs=nano.specs -mfloat-abi=soft -mthumb -o "Core/Src/main.o"
+../Core/Src/main.c: In function 'ADS1115_Init':
+../Core/Src/main.c:165:46: error: 'gpo_rd' undeclared (first use in this function)
+  165 |         DEBUG_PRINT("ADS1115 Started! \r\n", gpo_rd);
+      |                                              ^~~~~~
+../Core/Src/main.c:49:33: note: in definition of macro 'DEBUG_PRINT'
+   49 | #define DEBUG_PRINT(...) printf(__VA_ARGS__)
+      |                                 ^~~~~~~~~~~
+../Core/Src/main.c:165:46: note: each undeclared identifier is reported only once for each function it appears in
+  165 |         DEBUG_PRINT("ADS1115 Started! \r\n", gpo_rd);
+      |                                              ^~~~~~
+../Core/Src/main.c:49:33: note: in definition of macro 'DEBUG_PRINT'
+   49 | #define DEBUG_PRINT(...) printf(__VA_ARGS__)
+      |                                 ^~~~~~~~~~~
+make: *** [Core/Src/subdir.mk:37: Core/Src/main.o] Error 1
+"make -j12 all" terminated with exit code 2. Build might be incomplete.
+16:38:51 **** Incremental Build of configuration Debug for project TestSTM32L053I2C ****
+make -j12 all 
+arm-none-eabi-gcc "../Core/Src/main.c" -mcpu=cortex-m0plus -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32L053xx -c -I../Core/Inc -I../Drivers/STM32L0xx_HAL_Driver/Inc -I../Drivers/STM32L0xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32L0xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Core/Src/main.d" -MT"Core/Src/main.o" --specs=nano.specs -mfloat-abi=soft -mthumb -o "Core/Src/main.o"
+arm-none-eabi-gcc -o "TestSTM32L053I2C.elf" @"objects.list"   -mcpu=cortex-m0plus -T"D:\BrasensFirmwares\TestSTM32L053I2C\STM32L053C8TX_FLASH.ld" --specs=nosys.specs -Wl,-Map="TestSTM32L053I2C.map" -Wl,--gc-sections -static --specs=nano.specs -mfloat-abi=soft -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
+Finished building target: TestSTM32L053I2C.elf
+ 
+arm-none-eabi-size  TestSTM32L053I2C.elf 
+arm-none-eabi-objdump -h -S TestSTM32L053I2C.elf  > "TestSTM32L053I2C.list"
+   text	   data	    bss	    dec	    hex	filename
+  26600	    124	   2172	  28896	   70e0	TestSTM32L053I2C.elf
+Finished building: default.size.stdout
+ 
+Finished building: TestSTM32L053I2C.list
+ 
+16:42:53 **** Incremental Build of configuration Debug for project TestSTM32L053I2C ****
+make -j12 all 
+arm-none-eabi-size  TestSTM32L053I2C.elf 
+   text	   data	    bss	    dec	    hex	filename
+  26600	    124	   2172	  28896	   70e0	TestSTM32L053I2C.elf
+Finished building: default.size.stdout
+ 
+16:47:32 **** Incremental Build of configuration Debug for project TestSTM32L053I2C ****
+make -j12 all 
+arm-none-eabi-gcc "../Core/Src/main.c" -mcpu=cortex-m0plus -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32L053xx -c -I../Core/Inc -I../Drivers/STM32L0xx_HAL_Driver/Inc -I../Drivers/STM32L0xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32L0xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Core/Src/main.d" -MT"Core/Src/main.o" --specs=nano.specs -mfloat-abi=soft -mthumb -o "Core/Src/main.o"
+arm-none-eabi-gcc -o "TestSTM32L053I2C.elf" @"objects.list"   -mcpu=cortex-m0plus -T"D:\BrasensFirmwares\TestSTM32L053I2C\STM32L053C8TX_FLASH.ld" --specs=nosys.specs -Wl,-Map="TestSTM32L053I2C.map" -Wl,--gc-sections -static --specs=nano.specs -mfloat-abi=soft -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
+Finished building target: TestSTM32L053I2C.elf
+ 
+arm-none-eabi-size  TestSTM32L053I2C.elf 
+arm-none-eabi-objdump -h -S TestSTM32L053I2C.elf  > "TestSTM32L053I2C.list"
+   text	   data	    bss	    dec	    hex	filename
+  26612	    124	   2172	  28908	   70ec	TestSTM32L053I2C.elf
+Finished building: default.size.stdout
+ 
+Finished building: TestSTM32L053I2C.list
+ 
+16:52:39 **** Incremental Build of configuration Debug for project TestSTM32L053I2C ****
+make -j12 all 
+arm-none-eabi-gcc "../Core/Src/main.c" -mcpu=cortex-m0plus -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32L053xx -c -I../Core/Inc -I../Drivers/STM32L0xx_HAL_Driver/Inc -I../Drivers/STM32L0xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32L0xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Core/Src/main.d" -MT"Core/Src/main.o" --specs=nano.specs -mfloat-abi=soft -mthumb -o "Core/Src/main.o"
+arm-none-eabi-gcc -o "TestSTM32L053I2C.elf" @"objects.list"   -mcpu=cortex-m0plus -T"D:\BrasensFirmwares\TestSTM32L053I2C\STM32L053C8TX_FLASH.ld" --specs=nosys.specs -Wl,-Map="TestSTM32L053I2C.map" -Wl,--gc-sections -static --specs=nano.specs -mfloat-abi=soft -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
+Finished building target: TestSTM32L053I2C.elf
+ 
+arm-none-eabi-size  TestSTM32L053I2C.elf 
+arm-none-eabi-objdump -h -S TestSTM32L053I2C.elf  > "TestSTM32L053I2C.list"
+   text	   data	    bss	    dec	    hex	filename
+  26640	    124	   2172	  28936	   7108	TestSTM32L053I2C.elf
+Finished building: default.size.stdout
+ 
+Finished building: TestSTM32L053I2C.list
+ 
+16:54:40 **** Incremental Build of configuration Debug for project TestSTM32L053I2C ****
+make -j12 all 
+arm-none-eabi-gcc "../Core/Src/main.c" -mcpu=cortex-m0plus -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32L053xx -c -I../Core/Inc -I../Drivers/STM32L0xx_HAL_Driver/Inc -I../Drivers/STM32L0xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32L0xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Core/Src/main.d" -MT"Core/Src/main.o" --specs=nano.specs -mfloat-abi=soft -mthumb -o "Core/Src/main.o"
+arm-none-eabi-gcc -o "TestSTM32L053I2C.elf" @"objects.list"   -mcpu=cortex-m0plus -T"D:\BrasensFirmwares\TestSTM32L053I2C\STM32L053C8TX_FLASH.ld" --specs=nosys.specs -Wl,-Map="TestSTM32L053I2C.map" -Wl,--gc-sections -static --specs=nano.specs -mfloat-abi=soft -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
+Finished building target: TestSTM32L053I2C.elf
+ 
+arm-none-eabi-size  TestSTM32L053I2C.elf 
+arm-none-eabi-objdump -h -S TestSTM32L053I2C.elf  > "TestSTM32L053I2C.list"
+   text	   data	    bss	    dec	    hex	filename
+  26640	    124	   2172	  28936	   7108	TestSTM32L053I2C.elf
+Finished building: default.size.stdout
+ 
+Finished building: TestSTM32L053I2C.list
+ 
+16:57:06 **** Incremental Build of configuration Debug for project TestSTM32L053I2C ****
+make -j12 all 
+arm-none-eabi-gcc "../Core/Src/main.c" -mcpu=cortex-m0plus -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32L053xx -c -I../Core/Inc -I../Drivers/STM32L0xx_HAL_Driver/Inc -I../Drivers/STM32L0xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32L0xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Core/Src/main.d" -MT"Core/Src/main.o" --specs=nano.specs -mfloat-abi=soft -mthumb -o "Core/Src/main.o"
+arm-none-eabi-gcc -o "TestSTM32L053I2C.elf" @"objects.list"   -mcpu=cortex-m0plus -T"D:\BrasensFirmwares\TestSTM32L053I2C\STM32L053C8TX_FLASH.ld" --specs=nosys.specs -Wl,-Map="TestSTM32L053I2C.map" -Wl,--gc-sections -static --specs=nano.specs -mfloat-abi=soft -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
+Finished building target: TestSTM32L053I2C.elf
+ 
+arm-none-eabi-size  TestSTM32L053I2C.elf 
+arm-none-eabi-objdump -h -S TestSTM32L053I2C.elf  > "TestSTM32L053I2C.list"
+   text	   data	    bss	    dec	    hex	filename
+  26644	    124	   2172	  28940	   710c	TestSTM32L053I2C.elf
+Finished building: default.size.stdout
+ 
+Finished building: TestSTM32L053I2C.list
+ 

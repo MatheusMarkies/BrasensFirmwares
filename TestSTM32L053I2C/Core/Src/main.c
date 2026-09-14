@@ -36,64 +36,20 @@
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
-#define LSB_UV 63
-// Ajuste este valor na calibração prática com um peso conhecido
-#define USTRAIN_PER_BIT_x1000 563
-
 #define ADS1115_ADDR  (0x48 << 1)
 #define ADS_REG_CONV  0x00
 #define ADS_REG_CONF  0x01
 
-#define RTC_SECONDS(s)           ((uint16_t)((s) - 1U))
-#define CHARGING_INTERVAL_TICKS  RTC_SECONDS(1)
-#define SENDING_TIMEOUT_WAKEUPS  3U
-
-#define CHARGING_INTERVAL_MS 1000 // 1 segundo
-
-static uint16_t wakeup_cycles = 16; //CHARGING_INTERVAL_MS / (8 * 1000);
-
-#define READING_SAMPLING_INTERVAL_MS 2
-
-#define SAMPLES_FOR_TARING 1
-#define SAMPLES_FOR_READING 1
-
-#define PROV_MAGIC  0x5725DA04u
-#define PROV_ADDR   DATA_EEPROM_BASE
-
 #define TORQ_DEBUG
-
-uint8_t eh_disabled = 0;
-
-int32_t strain_uE = 0;
-int32_t voltage_uV = 0;
-
-uint32_t last_charging_process = 0;
-
-typedef enum {
-	CONFIG = 0, CHARGING = 1, TARING = 2, READING = 3, SENDING = 4,
-} Process_State;
-
-uint8_t isTared = 0;
-uint8_t isConfigured = 0;
-
-volatile Process_State state = CHARGING;
-static volatile uint16_t wakeup_counter = 0;
-static volatile uint16_t sending_ticks = 0;
-static volatile uint8_t gpo_event = 0;
-
-static uint8_t i2c_initialized = 0;
-
-typedef enum {
-	MSI_RANGE_131KHZ = RCC_MSIRANGE_2,   // 131 kHz - Ultra low power
-	MSI_RANGE_2MHZ = RCC_MSIRANGE_4,     // 2.097 MHz - I2C mode
-	MSI_RANGE_4MHZ = RCC_MSIRANGE_5      // 4.194 MHz - Fast I2C mode
-} MSI_Range_t;
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/
 /* USER CODE BEGIN PM */
-#define MEAS_ON()   HAL_GPIO_WritePin(ACT_GPIO_Port, ACT_Pin, GPIO_PIN_RESET)
-#define MEAS_OFF()  HAL_GPIO_WritePin(ACT_GPIO_Port, ACT_Pin, GPIO_PIN_SET)
+#ifdef TORQ_DEBUG
+#define DEBUG_PRINT(...) printf(__VA_ARGS__)
+#else
+  #define DEBUG_PRINT(...) do {} while(0)
+#endif
 
 #define LPD_HIGH()   HAL_GPIO_WritePin(LPD_GPIO_Port, LPD_Pin, GPIO_PIN_SET)
 #define LPD_LOW()  HAL_GPIO_WritePin(LPD_GPIO_Port, LPD_Pin, GPIO_PIN_RESET)
@@ -107,7 +63,27 @@ RTC_HandleTypeDef hrtc;
 UART_HandleTypeDef huart1;
 
 /* USER CODE BEGIN PV */
+typedef enum {
+	CONFIG_NFC = 0,
+	CONFIG_ADC = 1,
+	CHARGING = 2,
+	TARING = 3,
+	READING = 4,
+	WRITE_MAILBOX = 5,
+	SENDING = 6,
+} Process_State;
 
+uint8_t is_NFC_configured = 0;
+uint8_t is_ADC_configured = 0;
+uint8_t is_tared = 0;
+uint8_t is_readed = 0;
+
+volatile Process_State state = CHARGING;
+volatile uint8_t conversion_ready = 0;
+volatile uint8_t gpo_state = 0;
+
+int16_t raw_val;
+int16_t taring_raw_val;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -117,252 +93,92 @@ static void MX_I2C1_Init(void);
 static void MX_USART1_UART_Init(void);
 static void MX_RTC_Init(void);
 /* USER CODE BEGIN PFP */
-#ifdef TORQ_DEBUG
-#define DEBUG_PRINT(...) printf(__VA_ARGS__)
-#else
-  #define DEBUG_PRINT(...) do {} while(0)
-#endif
+
 /* USER CODE END PFP */
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
 
-static uint8_t prov_is_done(void) {
-	return (*(volatile uint32_t*) PROV_ADDR) == PROV_MAGIC;
+volatile uint8_t i2c_state = 0;
+void I2C_PULLUP_ON(void) {
+	HAL_GPIO_WritePin(ACT_GPIO_Port, ACT_Pin, GPIO_PIN_RESET);
+	HAL_I2C_Init(&hi2c1);
+	i2c_state = 1;
 }
-
-static void prov_mark_done(void) {
-	HAL_FLASHEx_DATAEEPROM_Unlock();
-	HAL_FLASHEx_DATAEEPROM_Program(FLASH_TYPEPROGRAMDATA_WORD, PROV_ADDR,
-	PROV_MAGIC);
-	HAL_FLASHEx_DATAEEPROM_Lock();
-}
-
-static void ACT_Init(void) {
-	GPIO_InitTypeDef g = { 0 };
-	__HAL_RCC_GPIOA_CLK_ENABLE();
-
-	HAL_GPIO_WritePin(ACT_GPIO_Port, ACT_Pin, GPIO_PIN_SET);
-
-	g.Pin = ACT_Pin;
-	g.Mode = GPIO_MODE_OUTPUT_PP;
-	g.Pull = GPIO_NOPULL;
-	g.Speed = GPIO_SPEED_FREQ_LOW;
-	HAL_GPIO_Init(ACT_GPIO_Port, &g);
-}
-
-static void LPD_Init(void) {
-	GPIO_InitTypeDef g = { 0 };
-	__HAL_RCC_GPIOA_CLK_ENABLE();
-
-	HAL_GPIO_WritePin(LPD_GPIO_Port, LPD_Pin, GPIO_PIN_SET);
-
-	g.Pin = LPD_Pin;
-	g.Mode = GPIO_MODE_OUTPUT_PP;
-	g.Pull = GPIO_NOPULL;
-	g.Speed = GPIO_SPEED_FREQ_LOW;
-	HAL_GPIO_Init(LPD_GPIO_Port, &g);
-}
-
-static void GPO_Init(void) {
-	GPIO_InitTypeDef g = { 0 };
-	__HAL_RCC_GPIOA_CLK_ENABLE();
-
-	g.Pin = GPO_Pin;
-	g.Mode = GPIO_MODE_IT_FALLING;
-	g.Pull = GPIO_NOPULL;
-	g.Speed = GPIO_SPEED_FREQ_LOW;
-	HAL_GPIO_Init(GPO_GPIO_Port, &g);
-
-	__HAL_GPIO_EXTI_CLEAR_IT(GPO_Pin);
-	HAL_NVIC_ClearPendingIRQ(EXTI2_3_IRQn);
-	HAL_NVIC_SetPriority(EXTI2_3_IRQn, 1, 0);
-	HAL_NVIC_EnableIRQ(EXTI2_3_IRQn);
-}
-
-/* ========================== GPIO em baixo consumo =====================
- * Chame ANTES do ACT_Init: ele poe o PA7 em analogico e o ACT_Init
- * reconfigura em seguida. A ordem importa.
- * =====================================================================*/
-void MX_GPIO_LowPower_Init(void) {
-	GPIO_InitTypeDef g = { 0 };
-	__HAL_RCC_GPIOA_CLK_ENABLE();
-	__HAL_RCC_GPIOB_CLK_ENABLE();
-	__HAL_RCC_GPIOC_CLK_ENABLE();
-
-	g.Mode = GPIO_MODE_ANALOG;
-	g.Pull = GPIO_NOPULL;
-
-	/* PA9/PA10 = I2C1 SCL/SDA — nunca entram aqui.
-	 PA13/PA14 = SWD — deixados vivos de propósito. */
-	g.Pin = GPIO_PIN_0 | GPIO_PIN_1 | GPIO_PIN_4 | GPIO_PIN_5 | GPIO_PIN_6
-			| GPIO_PIN_7;
-	HAL_GPIO_Init(GPIOA, &g);
-
-	g.Pin = GPIO_PIN_1 | GPIO_PIN_9;
-	HAL_GPIO_Init(GPIOB, &g);
-
-	g.Pin = GPIO_PIN_14 | GPIO_PIN_15;
-	HAL_GPIO_Init(GPIOC, &g);
-}
-
-void Set_MSI_Range(MSI_Range_t range) {
-	RCC_OscInitTypeDef osc = { 0 };
-	RCC_ClkInitTypeDef clk = { 0 };
-
-	osc.OscillatorType = RCC_OSCILLATORTYPE_MSI;
-	osc.MSIState = RCC_MSI_ON;
-	osc.MSICalibrationValue = 0;
-	osc.MSIClockRange = range;
-	osc.PLL.PLLState = RCC_PLL_NONE;
-	if (HAL_RCC_OscConfig(&osc) != HAL_OK) {
-		Error_Handler();
-	}
-
-	clk.ClockType = RCC_CLOCKTYPE_HCLK | RCC_CLOCKTYPE_SYSCLK
-			| RCC_CLOCKTYPE_PCLK1 | RCC_CLOCKTYPE_PCLK2;
-	clk.SYSCLKSource = RCC_SYSCLKSOURCE_MSI;
-	clk.AHBCLKDivider = RCC_SYSCLK_DIV1;
-	clk.APB1CLKDivider = RCC_HCLK_DIV1;
-	clk.APB2CLKDivider = RCC_HCLK_DIV1;
-	if (HAL_RCC_ClockConfig(&clk, FLASH_LATENCY_0) != HAL_OK) {
-		Error_Handler();
-	}
-}
-
-/* ============================ Sono e acorde =========================== */
-void rtc_start_wakeup(uint16_t ticks) {
-	HAL_RTCEx_DeactivateWakeUpTimer(&hrtc);
-	__HAL_RTC_WAKEUPTIMER_CLEAR_FLAG(&hrtc, RTC_FLAG_WUTF);
-	__HAL_PWR_CLEAR_FLAG(PWR_FLAG_WU);
-	wakeup_counter = 0; /* <<< */
-	HAL_RTCEx_SetWakeUpTimer_IT(&hrtc, ticks, RTC_WAKEUPCLOCK_CK_SPRE_16BITS);
-}
-
-static uint8_t periph_ready = 0;
-
-void enter_stop_mode(uint8_t keep_nfc_awake) {
-	if (keep_nfc_awake)
-		LPD_LOW();
-	else
-		LPD_HIGH();
-
+void I2C_PULLUP_OFF(void) {
 	HAL_I2C_DeInit(&hi2c1);
+	HAL_GPIO_WritePin(ACT_GPIO_Port, ACT_Pin, GPIO_PIN_SET);
+	i2c_state = 0;
+}
 
-	GPIO_InitTypeDef GPIO_InitStruct = { 0 };
-	GPIO_InitStruct.Pin = GPIO_PIN_9 | GPIO_PIN_10;
-	GPIO_InitStruct.Mode = GPIO_MODE_ANALOG;
-	GPIO_InitStruct.Pull = GPIO_NOPULL;
-	HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+volatile uint8_t measurement_state = 0;
+void MEASUREMENT_ON(void) {
+	HAL_GPIO_WritePin(ACT_GPIO_Port, ACT_Pin, GPIO_PIN_RESET);
+	measurement_state = 1;
+}
+void MEASUREMENT_OFF(void) {
+	HAL_GPIO_WritePin(ACT_GPIO_Port, ACT_Pin, GPIO_PIN_SET);
+	measurement_state = 0;
+}
 
-	__HAL_PWR_CLEAR_FLAG(PWR_FLAG_WU);
-
+void Enter_Sleep_Mode(uint16_t tempo_segundos) {
+	HAL_UART_DeInit(&huart1);
+	HAL_I2C_DeInit(&hi2c1);
 	HAL_SuspendTick();
+
+	// 2. Configura o timer do RTC para acordar o sistema
+	// O valor do counter depende do divisor de clock do RTC.
+	// Ex: LSI a 32kHz / Div16 = 2000 ticks por segundo.
+	uint32_t wakeup_ticks = tempo_segundos * 2000;
+	HAL_RTCEx_SetWakeUpTimer_IT(&hrtc, wakeup_ticks,
+	RTC_WAKEUPCLOCK_RTCCLK_DIV16);
+
 	HAL_PWR_EnterSTOPMode(PWR_LOWPOWERREGULATOR_ON, PWR_STOPENTRY_WFI);
 
 	SystemClock_Config();
 	HAL_ResumeTick();
 
-	periph_ready = 0;
-}
-
-static void peripherals_wake(void) {
-	if (periph_ready)
-		return;
-
-	__HAL_RCC_I2C1_FORCE_RESET();
-	HAL_Delay(1);
-	__HAL_RCC_I2C1_RELEASE_RESET();
-
-	MX_I2C1_Init();
-
 #ifdef TORQ_DEBUG
-	MX_USART1_UART_Init();
+	HAL_UART_Init(&huart1);
 #endif
 
-	periph_ready = 1;
+	HAL_RTCEx_DeactivateWakeUpTimer(&hrtc);
 }
 
-void HAL_RTCEx_WakeUpTimerEventCallback(RTC_HandleTypeDef *h) {
-	(void) h;
+int ADS1115_Init(void) {
+	I2C_PULLUP_ON();
+	MEASUREMENT_ON();
+	HAL_Delay(10);
 
-	if (state == SENDING) {
-		sending_ticks++; /* so' conta; o main le e decide */
-		return;
-	}
+	uint8_t config[3];
 
-	if (state != CHARGING)
-		return; /* CONFIG, TARING e READING mandam em si mesmos */
+	uint8_t init_hi_thresh[3] = { 0x03, 0x80, 0x00 };
+	uint8_t init_lo_thresh[3] = { 0x02, 0x00, 0x00 };
 
-	if (++wakeup_counter >= wakeup_cycles) {
-		wakeup_counter = 0;
-		state = READING;
-	}
+	HAL_I2C_Master_Transmit(&hi2c1, ADS1115_ADDR, init_hi_thresh, 3, 100);
+	HAL_I2C_Master_Transmit(&hi2c1, ADS1115_ADDR, init_lo_thresh, 3, 100);
+
+	config[0] = ADS_REG_CONV; // Endereço 0x01
+
+	// MSB: OS=1 | MUX=100 (AIN0) | PGA=010 (+/-2.048V) | MODE=1 (Single-Shot)
+	config[1] = 0xC5;
+
+	// LSB: DR=100 (128SPS) | COMP_MODE=0 | COMP_POL=0 | COMP_LAT=0 | COMP_QUE=00 (Assert/Enable)
+	// Binário: 1000 0000 = 0x80
+	config[2] = 0x80;
+
+	if (HAL_I2C_Master_Transmit(&hi2c1, ADS1115_ADDR, config, 3, 100) != HAL_OK)
+		return -1;
+
+	DEBUG_PRINT("ADS1115 Started! \r\n");
+
+	MEASUREMENT_OFF();
+	I2C_PULLUP_OFF();
+
+	return 1;
 }
 
-void Uint8ToHexStr(uint8_t num, char *str) {
-	const char hexDigits[] = "0123456789ABCDEF";
-	str[0] = hexDigits[(num >> 4) & 0x0F]; // Nibble alto
-	str[1] = hexDigits[num & 0x0F];        // Nibble baixo
-	str[2] = '\0';                         // Terminador nulo
-}
-
-/* Função auxiliar para converter Inteiro em String decimal simples */
-void IntToDecStr(uint8_t num, char *str) {
-	uint8_t i = 0;
-	if (num >= 100)
-		str[i++] = (num / 100) + '0';
-	if (num >= 10)
-		str[i++] = ((num / 10) % 10) + '0';
-	str[i++] = (num % 10) + '0';
-	str[i] = '\0';
-}
-
-void I2C_Scanner(I2C_HandleTypeDef *hi2c) {
-	// Reduzido de 64 bytes para apenas 4 bytes!
-	char smallBuf[4];
-	uint8_t devices_found = 0;
-
-	DEBUG_PRINT("--- Scanning I2C bus ---\r\n");
-
-	for (uint8_t addr = 1; addr < 128; addr++) {
-		/* O HAL usa o endereço deslocado (shifted) à esquerda */
-		if (HAL_I2C_IsDeviceReady(hi2c, (uint16_t) (addr << 1), 2, 10)
-				== HAL_OK) {
-
-			// Imprime em partes para não precisar de um buffer gigante
-			DEBUG_PRINT("Device found at: 0x");
-
-			// Converte endereço 7-bit
-			Uint8ToHexStr(addr, smallBuf);
-			DEBUG_PRINT(smallBuf);
-
-			DEBUG_PRINT(" (8-bit: 0x");
-
-			// Converte endereço 8-bit (write address)
-			Uint8ToHexStr(addr << 1, smallBuf);
-			DEBUG_PRINT(smallBuf);
-
-			DEBUG_PRINT(")\r\n");
-
-			devices_found++;
-		}
-	}
-
-	if (devices_found == 0) {
-		DEBUG_PRINT("No I2C devices found!\r\n");
-	} else {
-		DEBUG_PRINT("\r\nTotal devices found: ");
-		IntToDecStr(devices_found, smallBuf);
-		DEBUG_PRINT(smallBuf);
-		DEBUG_PRINT("\r\n");
-	}
-
-	DEBUG_PRINT("--- Scan Complete ---\r\n");
-}
-
-int32_t platform_i2c_write(uint8_t addr, uint16_t reg, uint8_t *data,
-		uint16_t len) {
+int32_t NFC_I2C_WRITE(uint8_t addr, uint16_t reg, uint8_t *data, uint16_t len) {
 	uint16_t dev_addr = (addr < 0x80) ? (addr << 1) : addr;
 	HAL_StatusTypeDef status;
 	uint32_t start_tick = HAL_GetTick();
@@ -381,8 +197,7 @@ int32_t platform_i2c_write(uint8_t addr, uint16_t reg, uint8_t *data,
 	return -1;
 }
 
-int32_t platform_i2c_read(uint8_t addr, uint16_t reg, uint8_t *data,
-		uint16_t len) {
+int32_t NFC_I2C_READ(uint8_t addr, uint16_t reg, uint8_t *data, uint16_t len) {
 	uint16_t dev_addr = (addr < 0x80) ? (addr << 1) : addr;
 	HAL_StatusTypeDef status;
 	uint32_t start_tick = HAL_GetTick();
@@ -399,23 +214,34 @@ int32_t platform_i2c_read(uint8_t addr, uint16_t reg, uint8_t *data,
 	return -1;
 }
 
-/* EH_CTRL_Dyn (0x2002), bit0 = EH_EN */
-static void EH_Set(uint8_t on) {
-	uint8_t v = on ? 0x01 : 0x00;
-	platform_i2c_write(0x53, 0x2002, &v, 1);
-}
-
 void platform_delay(uint32_t ms) {
 	HAL_Delay(ms); // Independente da troca de range do MSI
 }
 
-st25dv_io_t st25_driver = { .i2c_write = platform_i2c_write, .i2c_read =
-		platform_i2c_read, .delay_ms = platform_delay };
+st25dv_io_t st25_driver = { .i2c_write = NFC_I2C_WRITE,
+		.i2c_read = NFC_I2C_READ, .delay_ms = platform_delay };
 
-/* Etapa cara — roda uma vez na vida, e só com o armazenamento cheio */
+static void EH_Set(uint8_t on) {
+	I2C_PULLUP_ON();
+	LPD_LOW();
+	HAL_Delay(5);
+
+	uint8_t v = on ? 0x01 : 0x00;
+	NFC_I2C_WRITE(0x53, 0x2002, &v, 1);
+
+	I2C_PULLUP_OFF();
+	LPD_HIGH();
+}
+
 static bool NFC_Provision(void) {
+	I2C_PULLUP_ON();
+	LPD_LOW();
+	HAL_Delay(5);
 	if (ST25DV_Init(&st25_driver) != 0)
 		return false;
+	else
+		DEBUG_PRINT("ST25 Started! \r\n");
+
 	if (ST25DV_I2C_PresentPassword(&st25_driver) != 0)
 		return false;
 	if (!ST25DV_I2C_IsSessionOpen(&st25_driver))
@@ -424,227 +250,59 @@ static bool NFC_Provision(void) {
 	ST25DV_EH_Enable_Static(&st25_driver); /* EH_MODE = 0: colhe sozinho no campo */
 
 	uint8_t gpo_cfg = 0xA0; /* GPO_EN | RF_GET_MSG_EN */
-	platform_i2c_write(0x57, 0x0000, &gpo_cfg, 1);
+	NFC_I2C_WRITE(0x57, 0x0000, &gpo_cfg, 1);
 
 	ST25DV_MB_Enable_Static(&st25_driver); /* MB_MODE = 1 */
 	/* MB_WDG = 0 no registrador de sistema 0x000E: retenção infinita */
 
 	uint8_t gpo_rd = 0;
-	platform_i2c_read(0x57, 0x0000, &gpo_rd, 1);
+	NFC_I2C_READ(0x57, 0x0000, &gpo_rd, 1);
 	DEBUG_PRINT("GPO estatico=0x%02X (esperado 0xA0)\r\n", gpo_rd);
 
 	uint8_t gpo_dyn_rd = 0;
-	platform_i2c_read(0x53, 0x2000, &gpo_dyn_rd, 1);
+	NFC_I2C_READ(0x53, 0x2000, &gpo_dyn_rd, 1);
 	DEBUG_PRINT("GPO_Dyn=0x%02X (esperado 0xA0)\r\n", gpo_dyn_rd);
 
 	uint8_t mb_wdg = 0x00; /* retencao infinita */
-	platform_i2c_write(0x57, 0x000E, &mb_wdg, 1);
+	NFC_I2C_WRITE(0x57, 0x000E, &mb_wdg, 1);
 
-	prov_mark_done();
+	I2C_PULLUP_OFF();
+	LPD_HIGH();
 	return true;
 }
 
-/* Etapa barata — uma escrita, sem senha, sem sessão */
-static bool NFC_Arm(void) {
-	return (ST25DV_MB_Enable_Dyn(&st25_driver) == 0);
-}
-
-/* Converte int32_t para string (ASCII) de forma leve */
 void LongToStr(int32_t num, char *str) {
 	int i = 0;
 	uint8_t isNegative = 0;
 
-	// Caso especial para 0
 	if (num == 0) {
 		str[0] = '0';
 		str[1] = '\0';
 		return;
 	}
 
-	// Lida com números negativos
 	if (num < 0) {
 		isNegative = 1;
-		num = -num; // Torna positivo para processamento
+		num = -num;
 	}
 
-	// Extrai dígitos (gera a string invertida)
 	while (num != 0) {
 		str[i++] = (num % 10) + '0';
 		num /= 10;
 	}
 
-	// Adiciona o sinal se necessário
 	if (isNegative) {
 		str[i++] = '-';
 	}
 
-	str[i] = '\0'; // Finaliza string
+	str[i] = '\0';
 
-	// Inverte a string para a ordem correta
 	for (int j = 0; j < i / 2; j++) {
 		char temp = str[j];
 		str[j] = str[i - 1 - j];
 		str[i - 1 - j] = temp;
 	}
 }
-
-int16_t ADS1115_Read(void) {
-	uint8_t config[3];
-	uint8_t data[2];
-	int16_t raw_val;
-
-	config[0] = ADS_REG_CONF;
-	// --- CONFIGURAÇÃO DO MSB (Byte mais significativo) ---
-	// Bit 15 (OS): 1 (Start Single Conversion)
-	// Bits 14-12 (MUX): 100 -> AIN0 vs GND (Single-Ended) <--- CORRETO PARA SEU CIRCUITO
-	// Bits 11-9 (PGA): 010 -> +/- 2.048V (Cobre seu range de 0 a 2V)
-	// Bit 8 (MODE): 1 (Single-Shot)
-	// Binário: 1100 0101 = 0xC5
-	config[1] = 0xC5;
-
-	// --- CONFIGURAÇÃO DO LSB (Byte menos significativo) ---
-	// Bits 7-5 (DR): 100 -> 128 SPS (Padrão)
-	// Bits 4-0 (COMP): Padrão (Disable comparator)
-	// Binário: 1000 0011 = 0x83
-	config[2] = 0x83;
-
-	if (HAL_I2C_Master_Transmit(&hi2c1, ADS1115_ADDR, config, 3, 100) != HAL_OK)
-		return -1;
-
-	HAL_Delay(10);
-
-	uint8_t reg_ptr = ADS_REG_CONV;
-	HAL_I2C_Master_Transmit(&hi2c1, ADS1115_ADDR, &reg_ptr, 1, 100);
-
-	if (HAL_I2C_Master_Receive(&hi2c1, ADS1115_ADDR, data, 2, 100) == HAL_OK) {
-		raw_val = (int16_t) ((data[0] << 8) | data[1]);
-		return raw_val;
-	}
-	return -1;
-}
-
-int32_t offset = 0;
-int32_t sum = 0;
-int16_t count = 0;
-
-void TORQUIMETER_Taring() {
-	HAL_Delay(15);
-
-	sum = 0;
-	count = 0;
-
-	int16_t raw_adc = ADS1115_Read();
-
-	sum += raw_adc;
-	count++;
-
-	if (count >= SAMPLES_FOR_TARING) {
-		int32_t average = sum / count;
-		int32_t delta_bits = average - offset;
-
-		voltage_uV = delta_bits * LSB_UV;
-		strain_uE = (delta_bits * USTRAIN_PER_BIT_x1000) / 1000;
-
-		sum = 0;
-		count = 0;
-
-		offset = average;
-		DEBUG_PRINT("TARING offset=%ld contagens\r\n", offset);
-
-		state = CHARGING;
-	} else
-		HAL_Delay(READING_SAMPLING_INTERVAL_MS);
-}
-
-void TORQUIMETER_Measure() {
-	HAL_Delay(15);
-
-	sum = 0;
-	count = 0;
-
-	HAL_Delay(15);
-
-	ST25DV_MB_Enable_Dyn(&st25_driver);
-
-	uint8_t gpo_dyn = 0xA0;
-	platform_i2c_write(0x53, 0x2000, &gpo_dyn, 1); /* GPO_Dyn */
-
-	int16_t raw_adc = ADS1115_Read();
-
-	sum += raw_adc;
-	count++;
-
-	if (count >= SAMPLES_FOR_READING) {
-		int32_t average = sum / count;
-
-		int32_t delta_bits = average - offset;
-
-		// if (abs(delta_bits) > 0) { // Removido para atualizar mesmo se for 0
-		voltage_uV = delta_bits * LSB_UV;
-		strain_uE = (delta_bits * USTRAIN_PER_BIT_x1000) / 1000;
-
-		sum = 0;
-		count = 0;
-
-		char nfc_buffer[12];
-		memset(nfc_buffer, 0, sizeof(nfc_buffer)); // Preenche o buffer com terminadores nulos
-
-		LongToStr(strain_uE, nfc_buffer);
-
-		uint8_t eh_ctrl = 0;
-		platform_i2c_read(0x53, 0x2002, &eh_ctrl, 1);
-		DEBUG_PRINT("[%lu ms] EH_CTRL_Dyn: 0x%02X (VCC_ON = %d)\r\n",
-				HAL_GetTick(), eh_ctrl, (eh_ctrl & 0x08) ? 1 : 0);
-
-		int32_t mb_err = ST25DV_MB_WriteMessage(&st25_driver,
-				(uint8_t*) nfc_buffer, 12);
-
-		if (mb_err == 0) {
-			uint8_t dbg_mb_ctrl = 0, dbg_rf_mngt = 0, dbg_i2c_sso = 0,
-					dbg_it_sts = 0;
-
-			// Lendo os registradores dinâmicos chave (Endereço E2=0 -> 0x53)
-			platform_i2c_read(0x53, 0x2006, &dbg_mb_ctrl, 1); // MB_CTRL_Dyn
-			platform_i2c_read(0x53, 0x2003, &dbg_rf_mngt, 1); // RF_MNGT_Dyn
-			platform_i2c_read(0x53, 0x2004, &dbg_i2c_sso, 1); // I2C_SSO_Dyn
-			platform_i2c_read(0x53, 0x2005, &dbg_it_sts, 1);  // IT_STS_Dyn
-
-			DEBUG_PRINT(
-					"[%lu ms] DEBUG DYN -> MB_CTRL: 0x%02X | RF_MNGT: 0x%02X | I2C_SSO: 0x%02X | IT_STS: 0x%02X\r\n",
-					HAL_GetTick(), dbg_mb_ctrl, dbg_rf_mngt, dbg_i2c_sso,
-					dbg_it_sts);
-
-			uint8_t mb = 0, len = 0, eh = 0;
-			platform_i2c_read(0x53, 0x2002, &eh, 1); /* EH_CTRL_Dyn: bit3 = VCC_ON */
-			platform_i2c_read(0x53, 0x2006, &mb, 1); /* MB_CTRL_Dyn */
-			platform_i2c_read(0x53, 0x2007, &len, 1); /* MB_LEN_Dyn  */
-			DEBUG_PRINT("MB w=%ld CTRL=0x%02X LEN=%u VCC_ON=%d\r\n", mb_err, mb,
-					len, (eh & 0x08) ? 1 : 0);
-
-			sending_ticks = 0;
-			state = SENDING;
-		} else {
-			DEBUG_PRINT("[%lu ms]  MB write FAIL (Err: %d)\r\n", HAL_GetTick(),
-					(int ) mb_err);
-			EH_Set(1); /* <<< ADICIONAR: devolve a colheita */
-			state = CHARGING;
-		}
-	} else
-		HAL_Delay(READING_SAMPLING_INTERVAL_MS);
-}
-
-static bool mb_was_collected(void) {
-	uint8_t mb = 0;
-
-	// Voltando para o endereço correto (0x53) do barramento E2=0
-	if (platform_i2c_read(0x53, 0x2006, &mb, 1) != 0) {
-		return false;
-	}
-
-	// Retorna true se MB_EN=1 e HOST_PUT_MSG=0 (msg consumida)
-	return ((mb & 0x01) != 0) && ((mb & 0x02) == 0);
-}
-
 /* USER CODE END 0 */
 
 /**
@@ -663,7 +321,7 @@ int main(void) {
 	HAL_Init();
 
 	/* USER CODE BEGIN Init */
-	setvbuf(stdout, NULL, _IONBF, 0);
+
 	/* USER CODE END Init */
 
 	/* Configure the system clock */
@@ -679,126 +337,205 @@ int main(void) {
 	MX_USART1_UART_Init();
 	MX_RTC_Init();
 	/* USER CODE BEGIN 2 */
-	HAL_Delay(20);
-
-	//Set_MSI_Range(MSI_RANGE_2MHZ);
-
-	MX_GPIO_LowPower_Init();
-	ACT_Init();
-	LPD_Init();
-	GPO_Init();
-
-#ifdef TORQ_DEBUG
-	MEAS_ON();
-	LPD_LOW();
-	HAL_Delay(15);
-	I2C_Scanner(&hi2c1);
-	MEAS_OFF();
-	LPD_HIGH();
+#ifndef TORQ_DEBUG
+  HAL_UART_DeInit(&huart1);
 #endif
-
-	MEAS_ON();
-	LPD_LOW();
-
-	HAL_Delay(15);
-	EH_Set(1);
-
-	MEAS_OFF();
-	LPD_HIGH();
-
-	isConfigured = 0;  //prov_is_done();
-
-	HAL_InitTick(TICK_INT_PRIORITY);
-	__enable_irq();
-
-	rtc_start_wakeup(CHARGING_INTERVAL_TICKS);
-	state = CHARGING;
 	/* USER CODE END 2 */
 
 	/* Infinite loop */
 	/* USER CODE BEGIN WHILE */
 	while (1) {
 		switch (state) {
-		case CONFIG:
-			Set_MSI_Range(MSI_RANGE_2MHZ);
-			MEAS_ON();
-			LPD_LOW();
-			HAL_Delay(15);
-			peripherals_wake();
+		case CHARGING:
+			EH_Set(1);
+			Enter_Sleep_Mode(20);
+			state = READING;
+			break;
 
-			DEBUG_PRINT("[%lu ms] -> Configurando ST25DV...\r\n",
-					HAL_GetTick());
+		case CONFIG_NFC:
+			NFC_Provision();
+			EH_Set(1);
 
-			if (NFC_Provision()) {
-				isConfigured = 1;
-				DEBUG_PRINT("CONFIG: OK\r\n");
-			} else {
-				DEBUG_PRINT("CONFIG: FALHA — tenta no proximo ciclo\r\n");
-			}
-
+			HAL_Delay(5);
+			is_NFC_configured = 1;
 			state = CHARGING;
 			break;
-		case CHARGING:
-			if (eh_disabled) {
-				MEAS_ON();
-				peripherals_wake();
-				HAL_Delay(5);
-				EH_Set(1);
-				eh_disabled = 0;
-			}
 
-			MEAS_OFF();
-			LPD_HIGH();
+		case CONFIG_ADC:
+			ADS1115_Init();
 
-			if (state == CHARGING)
-				enter_stop_mode(0);
+			HAL_Delay(5);
+			is_ADC_configured = 1;
+			state = CHARGING;
 			break;
 
 		case TARING:
-			Set_MSI_Range(MSI_RANGE_2MHZ);
-			MEAS_ON();
-			LPD_LOW();
-			peripherals_wake();
+			DEBUG_PRINT("TARING... \r\n");
 
-			DEBUG_PRINT("[%lu ms] -> Executando tara...\r\n", HAL_GetTick());
-			TORQUIMETER_Taring();
-			DEBUG_PRINT("\r\n");
-			isTared = 1;
+			if (!i2c_state)
+				I2C_PULLUP_ON();
+
+			if (!measurement_state) {
+				MEASUREMENT_ON();
+				HAL_Delay(4);
+			}
+
+			uint32_t tickstart = HAL_GetTick();
+			while (!conversion_ready && (HAL_GetTick() - tickstart < 30)) {
+
+			}
+
+			if (conversion_ready) {
+				uint8_t reg = ADS_REG_CONV;
+				uint8_t data[2];
+
+				HAL_I2C_Master_Transmit(&hi2c1, ADS1115_ADDR, &reg, 1, 100);
+				HAL_I2C_Master_Receive(&hi2c1, ADS1115_ADDR, data, 2, 100);
+
+				taring_raw_val = (data[0] << 8) | data[1];
+				DEBUG_PRINT("ADC: %d\r\n", taring_raw_val);
+
+				MEASUREMENT_OFF();
+				I2C_PULLUP_OFF();
+
+				is_tared = 1;
+				conversion_ready = 0;
+
+				state = CHARGING;
+			} else {
+#ifdef TORQ_DEBUG
+				is_tared = 1;
+#endif
+
+				DEBUG_PRINT("TIMEOUT: Conversion TARING failed.\r\n");
+				MEASUREMENT_OFF();
+				I2C_PULLUP_OFF();
+
+				state = CHARGING;
+			}
 			break;
 
-		case READING: {
-			if (!isConfigured) {
-				state = CONFIG;
+		case READING:
+			if (!is_NFC_configured) {
+				state = CONFIG_NFC;
 				break;
 			}
-			if (!isTared) {
+			if (!is_ADC_configured) {
+				state = CONFIG_ADC;
+				break;
+			}
+			if (!is_tared) {
 				state = TARING;
 				break;
 			}
+			if (is_readed) {
+				state = WRITE_MAILBOX;
+				break;
+			}
 
-			Set_MSI_Range(MSI_RANGE_2MHZ);
-			MEAS_ON();
-			LPD_LOW();
-			peripherals_wake();
+			DEBUG_PRINT("READING... \r\n");
 
-			uint8_t eh0 = 0;
-			platform_i2c_read(0x53, 0x2002, &eh0, 1);
-			DEBUG_PRINT("EH antes do Set(0): 0x%02X\r\n", eh0);
+			if (!i2c_state)
+				I2C_PULLUP_ON();
 
-			EH_Set(0);
-			eh_disabled = 1;
+			if (!measurement_state) {
+				MEASUREMENT_ON();
+				HAL_Delay(4);
+			}
 
-			TORQUIMETER_Measure();
+			tickstart = HAL_GetTick();
+			while (!conversion_ready && (HAL_GetTick() - tickstart < 30)) {
+				// Aguarda a interrupção alterar a flag ou estourar 30 ms
+			}
+
+			if (conversion_ready) {
+				uint8_t reg = ADS_REG_CONV;
+				uint8_t data[2];
+
+				HAL_I2C_Master_Transmit(&hi2c1, ADS1115_ADDR, &reg, 1, 100);
+				HAL_I2C_Master_Receive(&hi2c1, ADS1115_ADDR, data, 2, 100);
+
+				raw_val = (data[0] << 8) | data[1];
+				raw_val -= taring_raw_val;
+				DEBUG_PRINT("ADC: %d\r\n", raw_val);
+
+				MEASUREMENT_OFF();
+				I2C_PULLUP_OFF();
+
+				is_readed = 1;
+				conversion_ready = 0;
+
+				state = CHARGING;
+			} else {
+#ifdef TORQ_DEBUG
+				is_readed = 1;
+#endif
+
+				DEBUG_PRINT("TIMEOUT: Conversion failed.\r\n");
+				MEASUREMENT_OFF();
+				I2C_PULLUP_OFF();
+
+				state = CHARGING;
+			}
 			break;
-		}
 
-		case SENDING: {
+		case WRITE_MAILBOX:
+			int32_t strain_uE = (raw_val * 1) / 1000;
 
-			HAL_Delay(30);
+			is_readed = 0;
+
+			char nfc_buffer[12];
+			memset(nfc_buffer, 0, sizeof(nfc_buffer));
+
+			LongToStr(strain_uE, nfc_buffer);
+
+			I2C_PULLUP_ON();
+			LPD_LOW();
+			HAL_Delay(5);
+
+			uint8_t eh_ctrl = 0;
+			NFC_I2C_READ(0x53, 0x2002, &eh_ctrl, 1);
+			DEBUG_PRINT("[%lu ms] EH_CTRL_Dyn: 0x%02X (VCC_ON = %d)\r\n",
+					HAL_GetTick(), eh_ctrl, (eh_ctrl & 0x08) ? 1 : 0);
+
+			int32_t mb_err = ST25DV_MB_WriteMessage(&st25_driver,
+					(uint8_t*) nfc_buffer, 12);
+
+			I2C_PULLUP_OFF();
+
+			if (mb_err != 0) {
+				DEBUG_PRINT("[%lu ms]  MB write FAIL (Err: %d)\r\n",
+						HAL_GetTick(), (int ) mb_err);
+				state = CHARGING;
+
+#ifdef TORQ_DEBUG
+				state = SENDING;
+#endif
+			}
+
+			state = SENDING;
+			break;
+
+		case SENDING:
+			EH_Set(0);
+			HAL_Delay(3);
+
+			tickstart = HAL_GetTick();
+			while (!gpo_state && (HAL_GetTick() - tickstart < 50)) {
+				// Aguarda a interrupção alterar a flag ou estourar 30 ms
+			}
+
+			if (gpo_state) {
+				DEBUG_PRINT("Sent successfully! \r\n");
+			} else {
+				DEBUG_PRINT("TIMEOUT: Sending failed.\r\n");
+			}
+
+			LPD_LOW();
 
 			state = CHARGING;
 			break;
-		}
+
 		default:
 			state = CHARGING;
 			break;
@@ -992,39 +729,56 @@ static void MX_GPIO_Init(void) {
 	/* USER CODE END MX_GPIO_Init_1 */
 
 	/* GPIO Ports Clock Enable */
+	__HAL_RCC_GPIOC_CLK_ENABLE();
 	__HAL_RCC_GPIOH_CLK_ENABLE();
 	__HAL_RCC_GPIOA_CLK_ENABLE();
 	__HAL_RCC_GPIOB_CLK_ENABLE();
 
 	/*Configure GPIO pin Output Level */
-	HAL_GPIO_WritePin(ACT_GPIO_Port, ACT_Pin, GPIO_PIN_SET);
+	HAL_GPIO_WritePin(GPIOA, ACT_Pin | ACT_I2C_Pin | LPD_Pin, GPIO_PIN_SET);
 
-	/*Configure GPIO pin Output Level */
-	HAL_GPIO_WritePin(LPD_GPIO_Port, LPD_Pin, GPIO_PIN_RESET);
-
-	/*Configure GPIO pin : GPO_Pin */
-	GPIO_InitStruct.Pin = GPO_Pin;
-	GPIO_InitStruct.Mode = GPIO_MODE_IT_FALLING;
+	/*Configure GPIO pins : PC13 PC14 PC15 */
+	GPIO_InitStruct.Pin = GPIO_PIN_13 | GPIO_PIN_14 | GPIO_PIN_15;
+	GPIO_InitStruct.Mode = GPIO_MODE_ANALOG;
 	GPIO_InitStruct.Pull = GPIO_NOPULL;
-	HAL_GPIO_Init(GPO_GPIO_Port, &GPIO_InitStruct);
+	HAL_GPIO_Init(GPIOC, &GPIO_InitStruct);
 
-	/*Configure GPIO pin : ACT_Pin */
-	GPIO_InitStruct.Pin = ACT_Pin;
+	/*Configure GPIO pins : PA0 PA1 PA2 PA5
+	 PA6 PA11 PA15 */
+	GPIO_InitStruct.Pin = GPIO_PIN_0 | GPIO_PIN_1 | GPIO_PIN_2 | GPIO_PIN_5
+			| GPIO_PIN_6 | GPIO_PIN_11 | GPIO_PIN_15;
+	GPIO_InitStruct.Mode = GPIO_MODE_ANALOG;
+	GPIO_InitStruct.Pull = GPIO_NOPULL;
+	HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+
+	/*Configure GPIO pins : ACT_Pin ACT_I2C_Pin LPD_Pin */
+	GPIO_InitStruct.Pin = ACT_Pin | ACT_I2C_Pin | LPD_Pin;
 	GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
 	GPIO_InitStruct.Pull = GPIO_NOPULL;
 	GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
-	HAL_GPIO_Init(ACT_GPIO_Port, &GPIO_InitStruct);
+	HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
 
-	/*Configure GPIO pin : LPD_Pin */
-	GPIO_InitStruct.Pin = LPD_Pin;
-	GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
+	/*Configure GPIO pins : GPO_Pin ALERT_Pin */
+	GPIO_InitStruct.Pin = GPO_Pin | ALERT_Pin;
+	GPIO_InitStruct.Mode = GPIO_MODE_IT_RISING;
 	GPIO_InitStruct.Pull = GPIO_NOPULL;
-	GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
-	HAL_GPIO_Init(LPD_GPIO_Port, &GPIO_InitStruct);
+	HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+
+	/*Configure GPIO pins : PB0 PB1 PB2 PB10
+	 PB11 PB12 PB13 PB14
+	 PB15 PB3 PB4 PB5
+	 PB8 PB9 */
+	GPIO_InitStruct.Pin = GPIO_PIN_0 | GPIO_PIN_1 | GPIO_PIN_2 | GPIO_PIN_10
+			| GPIO_PIN_11 | GPIO_PIN_12 | GPIO_PIN_13 | GPIO_PIN_14
+			| GPIO_PIN_15 | GPIO_PIN_3 | GPIO_PIN_4 | GPIO_PIN_5 | GPIO_PIN_8
+			| GPIO_PIN_9;
+	GPIO_InitStruct.Mode = GPIO_MODE_ANALOG;
+	GPIO_InitStruct.Pull = GPIO_NOPULL;
+	HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
 
 	/* EXTI interrupt init*/
-	HAL_NVIC_SetPriority(EXTI2_3_IRQn, 1, 0);
-	HAL_NVIC_EnableIRQ(EXTI2_3_IRQn);
+	HAL_NVIC_SetPriority(EXTI4_15_IRQn, 0, 0);
+	HAL_NVIC_EnableIRQ(EXTI4_15_IRQn);
 
 	/* USER CODE BEGIN MX_GPIO_Init_2 */
 
@@ -1032,9 +786,16 @@ static void MX_GPIO_Init(void) {
 }
 
 /* USER CODE BEGIN 4 */
+void HAL_RTCEx_WakeUpTimerEventCallback(RTC_HandleTypeDef *hrtc) {
+	__HAL_PWR_CLEAR_FLAG(PWR_FLAG_WU);
+}
+
 void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin) {
 	if (GPIO_Pin == GPO_Pin) {
-		gpo_event = 1;
+		gpo_state = 1;
+	}
+	if (GPIO_Pin == ALERT_Pin) {
+		conversion_ready = 1;
 	}
 }
 
@@ -1042,7 +803,6 @@ int _write(int file, char *ptr, int len) {
 	HAL_UART_Transmit(&huart1, (uint8_t*) ptr, len, 1000);
 	return len;
 }
-
 /* USER CODE END 4 */
 
 /**
@@ -1051,11 +811,10 @@ int _write(int file, char *ptr, int len) {
  */
 void Error_Handler(void) {
 	/* USER CODE BEGIN Error_Handler_Debug */
-#ifdef TORQ_DEBUG
-	printf("\r\n*** ERROR_HANDLER — estado=%d ***\r\n", (int) state);
-	HAL_Delay(50);
-#endif
-	NVIC_SystemReset();
+	/* User can add his own implementation to report the HAL error return state */
+	__disable_irq();
+	while (1) {
+	}
 	/* USER CODE END Error_Handler_Debug */
 }
 #ifdef USE_FULL_ASSERT
@@ -1070,7 +829,7 @@ void assert_failed(uint8_t *file, uint32_t line)
 {
   /* USER CODE BEGIN 6 */
   /* User can add his own implementation to report the file name and line number,
-     ex: DEBUG_PRINT("Wrong parameters value: file %s on line %d\r\n", file, line) */
+     ex: printf("Wrong parameters value: file %s on line %d\r\n", file, line) */
   /* USER CODE END 6 */
 }
 #endif /* USE_FULL_ASSERT */
