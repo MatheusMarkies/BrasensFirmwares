@@ -1,4 +1,4 @@
-09:16:17 **** Build of configuration Release for project VibSensor ****
+15:42:55 **** Build of configuration Release for project VibSensor ****
 make -j12 all 
 arm-none-eabi-size  VibSensor.elf 
    text	   data	    bss	    dec	    hex	filename
@@ -6,5 +6,5 @@ arm-none-eabi-size  VibSensor.elf
 Finished building: default.size.stdout
  
 
-09:16:17 Build Finished. 0 errors, 0 warnings. (took 872ms)
+15:42:55 Build Finished. 0 errors, 0 warnings. (took 672ms)
 

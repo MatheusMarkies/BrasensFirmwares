@@ -1,4 +1,4 @@
-09:16:05 **** Build of configuration Release for project Mainboard MonoChip ****
+15:42:45 **** Build of configuration Release for project Mainboard MonoChip ****
 make -j12 all 
 arm-none-eabi-size  Mainboard\ MonoChip.elf 
    text	   data	    bss	    dec	    hex	filename
@@ -6,5 +6,5 @@ arm-none-eabi-size  Mainboard\ MonoChip.elf
 Finished building: default.size.stdout
  
 
-09:16:05 Build Finished. 0 errors, 0 warnings. (took 681ms)
+15:42:45 Build Finished. 0 errors, 0 warnings. (took 678ms)
 

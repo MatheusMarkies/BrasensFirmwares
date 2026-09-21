@@ -1,0 +1,8 @@
+../Core/Src/main.c:111:13:notif	16	static
+../Core/Src/main.c:95:9:BSP_NFC0XCOMM_SendRecv	16	static
+../Core/Src/main.c:128:6:ini	8	static
+../Core/Src/main.c:160:6:stop	8	static
+../Core/Src/main.c:417:6:SystemClock_Config	72	static,ignoring_inline_asm
+../Core/Src/main.c:214:5:main	96	static,ignoring_inline_asm
+../Core/Src/main.c:543:5:_write	8	static
+../Core/Src/main.c:554:6:Error_Handler	0	static,ignoring_inline_asm

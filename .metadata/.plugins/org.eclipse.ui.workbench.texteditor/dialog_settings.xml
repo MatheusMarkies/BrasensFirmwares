@@ -3,21 +3,21 @@
 	<item key="hasShownOverlayPopupBefore" value="true"/>
 	<item key="replaceBarOpen" value="true"/>
 	<list key="searchhistory">
+		<item value="ADS1115_Start_SingleShot"/>
+		<item value="ADS1115"/>
+		<item value="MEASUREMENT_OFF"/>
+		<item value="MEASUREMENT_ON"/>
+		<item value="ST25DV_MB_Enable_Dyn"/>
+		<item value="ADS1115_Init"/>
+		<item value="isConfigured"/>
+		<item value="prov_is_done"/>
+		<item value="PROV_MAGIC"/>
 		<item value="peripherals_wake"/>
 		<item value="HAL_GPIO_EXTI_IRQHandler"/>
 		<item value="GPO_Init"/>
 		<item value="SENDING"/>
-		<item value="ST25DV_MB_Enable_Dyn"/>
 		<item value="NFC_Provision"/>
 		<item value="HAL_GPIO_EXTI"/>
-		<item value="I2C_Scanner"/>
-		<item value="isTared"/>
-		<item value="#ifdef DEBUG"/>
-		<item value="DEBUG"/>
-		<item value="enter_stop_mode"/>
-		<item value="CHARGING"/>
-		<item value="printf("/>
-		<item value="mb_was_collected"/>
 	</list>
 	<list key="replacehistory">
 		<item value="DEBUG_PRINT("/>

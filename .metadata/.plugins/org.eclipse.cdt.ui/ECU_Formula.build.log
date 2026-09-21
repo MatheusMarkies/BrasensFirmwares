@@ -1,4 +1,4 @@
-09:15:59 **** Build of configuration Release for project ECU_Formula ****
+15:42:37 **** Build of configuration Release for project ECU_Formula ****
 make -j12 all 
 arm-none-eabi-size  ECU_Formula.elf 
    text	   data	    bss	    dec	    hex	filename
@@ -6,5 +6,5 @@ arm-none-eabi-size  ECU_Formula.elf
 Finished building: default.size.stdout
  
 
-09:16:01 Build Finished. 0 errors, 0 warnings. (took 1s.396ms)
+15:42:39 Build Finished. 0 errors, 0 warnings. (took 1s.310ms)
 

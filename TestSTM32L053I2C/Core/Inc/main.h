@@ -57,6 +57,8 @@ void Error_Handler(void);
 /* USER CODE END EFP */
 
 /* Private defines -----------------------------------------------------------*/
+#define ACT_Test_Pin GPIO_PIN_2
+#define ACT_Test_GPIO_Port GPIOA
 #define ACT_Pin GPIO_PIN_3
 #define ACT_GPIO_Port GPIOA
 #define ACT_I2C_Pin GPIO_PIN_4
