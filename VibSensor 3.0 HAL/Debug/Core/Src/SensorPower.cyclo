@@ -1,0 +1,7 @@
+../Core/Src/SensorPower.c:17:6:SensorPower_Init	1
+../Core/Src/SensorPower.c:22:6:SensorPower_RadioEvent	1
+../Core/Src/SensorPower.c:23:6:SensorPower_RadioConsumed	1
+../Core/Src/SensorPower.c:24:6:SensorPower_RtcEvent	1
+../Core/Src/SensorPower.c:26:6:SensorPower_WaitForInterrupt	3
+../Core/Src/SensorPower.c:41:6:SensorPower_IdleUntil	34
+../Core/Src/SensorPower.c:114:6:Enter_Sleep_Mode	1

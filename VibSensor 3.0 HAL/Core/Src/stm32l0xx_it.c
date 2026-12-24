@@ -57,7 +57,7 @@
 /* External variables --------------------------------------------------------*/
 
 /* USER CODE BEGIN EV */
-
+extern RTC_HandleTypeDef hrtc;
 /* USER CODE END EV */
 
 /******************************************************************************/
@@ -141,6 +141,23 @@ void SysTick_Handler(void)
 /* For the available peripheral interrupt handler names,                      */
 /* please refer to the startup file (startup_stm32l0xx.s).                    */
 /******************************************************************************/
+
+void RTC_IRQHandler(void) {
+    /* USER CODE BEGIN RTC_IRQn 0 */
+    HAL_RTCEx_WakeUpTimerIRQHandler(&hrtc);
+    return;
+    /* USER CODE END RTC_IRQn 0 */
+    /* USER CODE BEGIN RTC_IRQn 1 */
+    /* USER CODE END RTC_IRQn 1 */
+}
+void EXTI0_1_IRQHandler(void) {
+    /* USER CODE BEGIN EXTI0_1_IRQn 0 */
+    HAL_GPIO_EXTI_IRQHandler(DIO_Pin);
+    return;
+    /* USER CODE END EXTI0_1_IRQn 0 */
+    /* USER CODE BEGIN EXTI0_1_IRQn 1 */
+    /* USER CODE END EXTI0_1_IRQn 1 */
+}
 
 /* USER CODE BEGIN 1 */
 

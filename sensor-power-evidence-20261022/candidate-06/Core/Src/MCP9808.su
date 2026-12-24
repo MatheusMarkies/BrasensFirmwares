@@ -1,0 +1,10 @@
+D:\BrasensFirmwares\VibSensor 3.0 HAL\Core\Src\MCP9808.c:113:26:MCP9808_ReadRegister_16	48	static
+D:\BrasensFirmwares\VibSensor 3.0 HAL\Core\Src\MCP9808.c:105:26:MCP9808_ReadRegister	40	static
+D:\BrasensFirmwares\VibSensor 3.0 HAL\Core\Src\MCP9808.c:91:26:MCP9808_WriteRegister_16.constprop	24	static
+D:\BrasensFirmwares\VibSensor 3.0 HAL\Core\Src\MCP9808.c:16:19:MCP9808_Init	24	static
+D:\BrasensFirmwares\VibSensor 3.0 HAL\Core\Src\MCP9808.c:36:19:MCP9808_Shutdown	24	static
+D:\BrasensFirmwares\VibSensor 3.0 HAL\Core\Src\MCP9808.c:48:19:MCP9808_ReadConfig	40	static
+D:\BrasensFirmwares\VibSensor 3.0 HAL\Core\Src\MCP9808.c:57:19:MCP9808_Wake	24	static
+D:\BrasensFirmwares\VibSensor 3.0 HAL\Core\Src\MCP9808.c:69:9:MCP9808_GetResolution	16	static
+D:\BrasensFirmwares\VibSensor 3.0 HAL\Core\Src\MCP9808.c:75:19:MCP9808_SetResolution	24	static
+D:\BrasensFirmwares\VibSensor 3.0 HAL\Core\Src\MCP9808.c:79:19:MCP9808_ReadTemperature	24	static

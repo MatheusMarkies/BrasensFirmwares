@@ -41,7 +41,8 @@
 #define ADS_REG_CONF  0x01
 
 //#define TORQ_DEBUG
-#define DEBUG_STATEMACHINE
+#define CHARGE_SECONDS 20U
+#define RF_WINDOW_SECONDS 1U  /* O leitor consulta a cada 500 ms. */
 
 /* USER CODE END PD */
 
@@ -67,7 +68,6 @@ UART_HandleTypeDef huart1;
 /* USER CODE BEGIN PV */
 typedef enum {
 	CONFIG_NFC = 0,
-	CONFIG_ADC = 1,
 	CHARGING = 2,
 	TARING = 3,
 	READING = 4,
@@ -76,15 +76,17 @@ typedef enum {
 } Process_State;
 
 uint8_t is_NFC_configured = 0;
-uint8_t is_ADC_configured = 0;
 uint8_t is_tared = 0;
 uint8_t is_readed = 0;
 
 volatile Process_State state = CHARGING;
 volatile uint8_t conversion_ready = 0;
-volatile uint8_t gpo_state = 0;
+/* Inspeção por SWD, sem manter a UART ligada. */
+volatile uint8_t last_mb_ctrl;
+volatile uint32_t mb_written, mb_collected, mb_pending, mb_failed;
+volatile uint32_t adc_errors, nfc_errors;
 
-int16_t raw_val;
+int32_t raw_val;
 int16_t taring_raw_val;
 /* USER CODE END PV */
 
@@ -102,49 +104,72 @@ static void MX_RTC_Init(void);
 /* USER CODE BEGIN 0 */
 
 volatile uint8_t i2c_state = 0;
-void I2C_PULLUP_ON(void) {
-	HAL_GPIO_WritePin(ACT_GPIO_Port, ACT_Pin, GPIO_PIN_RESET);
-	HAL_I2C_Init(&hi2c1);
+bool I2C_PULLUP_ON(void) {
+	HAL_GPIO_WritePin(ACT_I2C_GPIO_Port, ACT_I2C_Pin, GPIO_PIN_RESET);
+	if (HAL_I2C_Init(&hi2c1) != HAL_OK) {
+		HAL_I2C_DeInit(&hi2c1);
+		HAL_GPIO_WritePin(ACT_I2C_GPIO_Port, ACT_I2C_Pin, GPIO_PIN_SET);
+		return false;
+	}
 	i2c_state = 1;
+	return true;
 }
 void I2C_PULLUP_OFF(void) {
 	HAL_I2C_DeInit(&hi2c1);
-	HAL_GPIO_WritePin(ACT_GPIO_Port, ACT_Pin, GPIO_PIN_SET);
+	HAL_GPIO_WritePin(ACT_I2C_GPIO_Port, ACT_I2C_Pin, GPIO_PIN_SET);
 	i2c_state = 0;
 }
 
 volatile uint8_t measurement_state = 0;
 void MEASUREMENT_ON(void) {
-	HAL_GPIO_WritePin(ACT_Test_GPIO_Port, ACT_Test_Pin, GPIO_PIN_RESET);
+	HAL_GPIO_WritePin(ACT_MEAS_GPIO_Port, ACT_MEAS_Pin, GPIO_PIN_RESET);
 	measurement_state = 1;
 }
 void MEASUREMENT_OFF(void) {
-	HAL_GPIO_WritePin(ACT_Test_GPIO_Port, ACT_Test_Pin, GPIO_PIN_SET);
+	HAL_GPIO_WritePin(ACT_MEAS_GPIO_Port, ACT_MEAS_Pin, GPIO_PIN_SET);
 	measurement_state = 0;
 }
 
-void Enter_Sleep_Mode(uint16_t tempo_segundos) {
+static void Enter_Sleep_Mode(uint16_t seconds) {
+#ifdef TORQ_DEBUG
 	HAL_UART_DeInit(&huart1);
-	HAL_I2C_DeInit(&hi2c1);
+#endif
+	/* LSI / 16, até 28 s com o LSI nominal de 37 kHz. */
+	uint32_t ticks = ((uint32_t)seconds * LSI_VALUE) / 16U;
+	__HAL_RTC_WAKEUPTIMER_EXTI_CLEAR_FLAG();
+	HAL_NVIC_ClearPendingIRQ(RTC_IRQn);
+	if (HAL_RTCEx_SetWakeUpTimer_IT(&hrtc, ticks - 1U,
+			RTC_WAKEUPCLOCK_RTCCLK_DIV16) != HAL_OK) {
+		Error_Handler();
+	}
 	HAL_SuspendTick();
-
-	// 2. Configura o timer do RTC para acordar o sistema
-	// O valor do counter depende do divisor de clock do RTC.
-	// Ex: LSI a 32kHz / Div16 = 2000 ticks por segundo.
-	uint32_t wakeup_ticks = tempo_segundos * 2000;
-	HAL_RTCEx_SetWakeUpTimer_IT(&hrtc, wakeup_ticks,
-	RTC_WAKEUPCLOCK_RTCCLK_DIV16);
-
 	HAL_PWR_EnterSTOPMode(PWR_LOWPOWERREGULATOR_ON, PWR_STOPENTRY_WFI);
-
-	SystemClock_Config();
 	HAL_ResumeTick();
-
+	SystemClock_Config();
+	HAL_RTCEx_DeactivateWakeUpTimer(&hrtc);
 #ifdef TORQ_DEBUG
 	HAL_UART_Init(&huart1);
 #endif
+}
 
-	HAL_RTCEx_DeactivateWakeUpTimer(&hrtc);
+static void ALERT_Enable_IT(void) {
+    GPIO_InitTypeDef GPIO_InitStruct = {0};
+    GPIO_InitStruct.Pin = ALERT_Pin;
+    GPIO_InitStruct.Mode = GPIO_MODE_IT_FALLING;
+    GPIO_InitStruct.Pull = GPIO_NOPULL;
+    HAL_GPIO_Init(ALERT_GPIO_Port, &GPIO_InitStruct);
+
+    __HAL_GPIO_EXTI_CLEAR_IT(ALERT_Pin);
+    HAL_NVIC_ClearPendingIRQ(ALERT_EXTI_IRQn);
+    HAL_NVIC_EnableIRQ(ALERT_EXTI_IRQn);
+}
+
+static void ALERT_Disable_Analog(void) {
+    HAL_NVIC_DisableIRQ(ALERT_EXTI_IRQn);
+    /* No STM32L0, HAL_GPIO_DeInit desconecta o EXTI e volta o pino para GPIO_MODE_ANALOG */
+    HAL_GPIO_DeInit(ALERT_GPIO_Port, ALERT_Pin);
+    __HAL_GPIO_EXTI_CLEAR_IT(ALERT_Pin);
+    HAL_NVIC_ClearPendingIRQ(ALERT_EXTI_IRQn);
 }
 
 int ADS1115_Start_SingleShot(void) {
@@ -156,14 +181,47 @@ int ADS1115_Start_SingleShot(void) {
 
     uint8_t config[3];
     config[0] = ADS_REG_CONF;
-
     config[1] = 0xC5;
+    config[2] = 0x80; // ALERT/RDY ativo em nível baixo
 
-    config[2] = 0x80;
+    conversion_ready = 0;
+    /* Q2 (2V_I2C / R18) já está ligado aqui: ativa a interrupção no PA12 só agora */
+    ALERT_Enable_IT();
 
     if (HAL_I2C_Master_Transmit(&hi2c1, ADS1115_ADDR, config, 3, 100) != HAL_OK) return -1;
 
     return 1;
+}
+
+static bool read_adc(int16_t *sample) {
+    bool ok = false;
+    uint8_t buf[2];
+    MEASUREMENT_ON();
+    HAL_Delay(4);
+    if (!I2C_PULLUP_ON() || ADS1115_Start_SingleShot() < 0)
+        goto cleanup;
+
+    uint32_t start = HAL_GetTick();
+    while (!conversion_ready && (HAL_GetTick() - start) < 15U) {
+        __WFI(); /* Adormece a CPU até o pulso do ALERT ou o próximo tick de 1 ms */
+    }
+
+    if (HAL_I2C_Mem_Read(&hi2c1, ADS1115_ADDR, ADS_REG_CONF,
+            I2C_MEMADD_SIZE_8BIT, buf, 2, 10) != HAL_OK || !(buf[0] & 0x80U))
+        goto cleanup;
+    if (HAL_I2C_Mem_Read(&hi2c1, ADS1115_ADDR, ADS_REG_CONV,
+            I2C_MEMADD_SIZE_8BIT, buf, 2, 10) != HAL_OK)
+        goto cleanup;
+    *sample = (int16_t)(((uint16_t)buf[0] << 8) | buf[1]);
+    ok = true;
+
+cleanup:
+    /* Volta PA12 para Analógico ANTES de desligar Q2 (2V_I2C) */
+    ALERT_Disable_Analog();
+    if (i2c_state) I2C_PULLUP_OFF();
+    MEASUREMENT_OFF();
+    if (!ok) adc_errors++;
+    return ok;
 }
 
 int32_t NFC_I2C_WRITE(uint8_t addr, uint16_t reg, uint8_t *data, uint16_t len) {
@@ -180,7 +238,7 @@ int32_t NFC_I2C_WRITE(uint8_t addr, uint16_t reg, uint8_t *data, uint16_t len) {
 
 		// Se receber um NACK (RF ocupado), aguarda 1ms e tenta de novo
 		HAL_Delay(1);
-	} while ((HAL_GetTick() - start_tick) < 20); // Timeout máximo de 100ms
+	} while ((HAL_GetTick() - start_tick) < 20);
 
 	return -1;
 }
@@ -209,64 +267,76 @@ void platform_delay(uint32_t ms) {
 st25dv_io_t st25_driver = { .i2c_write = NFC_I2C_WRITE,
 		.i2c_read = NFC_I2C_READ, .delay_ms = platform_delay };
 
-static void EH_Set(uint8_t on) {
-	I2C_PULLUP_ON();
+static bool nfc_open(void) {
 	LPD_LOW();
 	HAL_Delay(5);
+	if (I2C_PULLUP_ON()) return true;
+	LPD_HIGH();
+	return false;
+}
 
-	uint8_t v = on ? 0x01 : 0x00;
-	NFC_I2C_WRITE(0x53, 0x2002, &v, 1);
-
+static void nfc_close(void) {
 	I2C_PULLUP_OFF();
 	LPD_HIGH();
 }
 
-static bool NFC_Provision(void) {
-	I2C_PULLUP_ON();
-	LPD_LOW();
-	HAL_Delay(5);
-	if (ST25DV_Init(&st25_driver) != 0)
-		return false;
-	else
-		DEBUG_PRINT("ST25 Started! \r\n");
+static bool enable_harvesting(void) {
+	if (!nfc_open()) return false;
+	bool ok = ST25DV_EH_Enable_Dyn(&st25_driver) == 0;
+	nfc_close();
+	return ok;
+}
 
-	if (ST25DV_I2C_PresentPassword(&st25_driver) != 0)
-		return false;
-	if (!ST25DV_I2C_IsSessionOpen(&st25_driver))
-		return false;
-
-	ST25DV_EH_Enable_Static(&st25_driver); /* EH_MODE = 0: colhe sozinho no campo */
-
-	uint8_t gpo_cfg = 0xA0; /* GPO_EN | RF_GET_MSG_EN */
-	NFC_I2C_WRITE(0x57, 0x0000, &gpo_cfg, 1);
-
-	ST25DV_MB_Enable_Static(&st25_driver); /* MB_MODE = 1 */
-	/* MB_WDG = 0 no registrador de sistema 0x000E: retenção infinita */
-
-	uint8_t gpo_rd = 0;
-	NFC_I2C_READ(0x57, 0x0000, &gpo_rd, 1);
-	DEBUG_PRINT("GPO estatico=0x%02X (esperado 0xA0)\r\n", gpo_rd);
-
-	uint8_t gpo_dyn_rd = 0;
-	NFC_I2C_READ(0x53, 0x2000, &gpo_dyn_rd, 1);
-	DEBUG_PRINT("GPO_Dyn=0x%02X (esperado 0xA0)\r\n", gpo_dyn_rd);
-
-	uint8_t mb_wdg = 0x00; /* retencao infinita */
-	NFC_I2C_WRITE(0x57, 0x000E, &mb_wdg, 1);
-
-	int32_t mb_status = ST25DV_MB_Enable_Dyn(&st25_driver);
-
-	if (mb_status != 0) {
-	    DEBUG_PRINT("MB Enable Dyn FAIL: %ld\r\n", mb_status);
-	    I2C_PULLUP_OFF();
-	    LPD_HIGH();
-	    return false;
-	}
-
-    I2C_PULLUP_OFF();
-    LPD_HIGH();
-
+static bool read_mb_ctrl(uint8_t *ctrl) {
+	if (NFC_I2C_READ(ST25DV_ADDR_USER_DYN, ST25DV_REG_MB_CTRL_DYN,
+			ctrl, 1) != 0) return false;
+	last_mb_ctrl = *ctrl;
 	return true;
+}
+
+/* A entrada em LPD pode reiniciar a parte dinâmica. Conferir antes de escrever. */
+static bool mailbox_ready(uint8_t *ctrl) {
+	if (!read_mb_ctrl(ctrl)) return false;
+	if (*ctrl & ST25DV_MB_EN_MASK) return true;
+	return ST25DV_MB_Enable_Dyn(&st25_driver) == 0 && read_mb_ctrl(ctrl)
+			&& (*ctrl & ST25DV_MB_EN_MASK);
+}
+
+static bool NFC_Provision(void) {
+	if (!nfc_open()) return false;
+	bool ok = false;
+	uint8_t eh, mb, wdg, ctrl;
+	if (ST25DV_Init(&st25_driver) ||
+			ST25DV_EH_ReadConfig_Static(&st25_driver, &eh) ||
+			ST25DV_MB_ReadConfig_Static(&st25_driver, &mb) ||
+			NFC_I2C_READ(ST25DV_ADDR_SYSCFG, ST25DV_REG_MB_WDG, &wdg, 1) ||
+			!read_mb_ctrl(&ctrl)) goto close;
+
+	/* Evita regravar EEPROM a cada partida. Escritas exigem FTM desativado. */
+	if (!eh || !mb || (wdg & 7U)) {
+		if (ctrl & (ST25DV_MB_HOST_PUT_MSG | ST25DV_MB_RF_PUT_MSG)) goto close;
+		uint8_t zero = 0;
+		if ((ctrl & ST25DV_MB_EN_MASK) &&
+				NFC_I2C_WRITE(ST25DV_ADDR_USER_DYN, ST25DV_REG_MB_CTRL_DYN,
+						&zero, 1)) goto close;
+		if (ST25DV_I2C_PresentPassword(&st25_driver) ||
+				!ST25DV_I2C_IsSessionOpen(&st25_driver)) goto close;
+		if (!eh && ST25DV_EH_Enable_Static(&st25_driver)) goto close;
+		if (!mb && ST25DV_MB_Enable_Static(&st25_driver)) goto close;
+		if (wdg & 7U) {
+			if (NFC_I2C_WRITE(ST25DV_ADDR_SYSCFG, ST25DV_REG_MB_WDG,
+					&zero, 1)) goto close;
+			HAL_Delay(10);
+		}
+		if (ST25DV_EH_ReadConfig_Static(&st25_driver, &eh) || !eh ||
+				ST25DV_MB_ReadConfig_Static(&st25_driver, &mb) || !mb ||
+				NFC_I2C_READ(ST25DV_ADDR_SYSCFG, ST25DV_REG_MB_WDG,
+						&wdg, 1) || (wdg & 7U)) goto close;
+	}
+	ok = mailbox_ready(&ctrl);
+close:
+	nfc_close();
+	return ok;
 }
 
 void LongToStr(int32_t num, char *str) {
@@ -336,9 +406,15 @@ int main(void)
   MX_USART1_UART_Init();
   MX_RTC_Init();
   /* USER CODE BEGIN 2 */
+  HAL_PWREx_EnableUltraLowPower();
+  HAL_PWREx_EnableFastWakeUp();
+  HAL_DBGMCU_DisableDBGStopMode();
+
+  HAL_NVIC_DisableIRQ(ALERT_EXTI_IRQn);
   MEASUREMENT_OFF();
   I2C_PULLUP_OFF();
-
+  /* O CubeMX habilita o RTC com contador zero antes do primeiro STOP. */
+  HAL_RTCEx_DeactivateWakeUpTimer(&hrtc);
 #ifndef TORQ_DEBUG
   HAL_UART_DeInit(&huart1);
 #endif
@@ -350,198 +426,104 @@ int main(void)
 		switch (state) {
 		case CHARGING:
 			MEASUREMENT_OFF();
-
-			EH_Set(1);
-			Enter_Sleep_Mode(20);
+			if (!enable_harvesting()) {
+				nfc_errors++;
+				is_NFC_configured = 0;
+			}
+			Enter_Sleep_Mode(CHARGE_SECONDS);
 			state = READING;
 			break;
 
 		case CONFIG_NFC:
-			NFC_Provision();
-			EH_Set(1);
-
-			HAL_Delay(5);
-			is_NFC_configured = 1;
-			state = CHARGING;
-			break;
-
-		case CONFIG_ADC:
-			HAL_Delay(5);
-			is_ADC_configured = 1;
+			is_NFC_configured = NFC_Provision();
+			if (!is_NFC_configured) nfc_errors++;
 			state = CHARGING;
 			break;
 
 		case TARING:
-			DEBUG_PRINT("TARING... \r\n");
-
-			if (!i2c_state)
-				I2C_PULLUP_ON();
-
-			if (!measurement_state) {
-				MEASUREMENT_ON();
-				HAL_Delay(4);
-			}
-
-			ADS1115_Start_SingleShot();
-
-			uint32_t tickstart = HAL_GetTick();
-			while (!conversion_ready && (HAL_GetTick() - tickstart < 15)) {
-
-			}
-
-			if (conversion_ready) {
-				uint8_t reg = ADS_REG_CONV;
-				uint8_t data[2];
-
-				HAL_I2C_Master_Transmit(&hi2c1, ADS1115_ADDR, &reg, 1, 100);
-				HAL_I2C_Master_Receive(&hi2c1, ADS1115_ADDR, data, 2, 100);
-
-				taring_raw_val = (data[0] << 8) | data[1];
-				DEBUG_PRINT("ADC: %d\r\n", taring_raw_val);
-
-				MEASUREMENT_OFF();
-				I2C_PULLUP_OFF();
-
-				is_tared = 1;
-				conversion_ready = 0;
-
-				state = CHARGING;
-			} else {
-#ifdef DEBUG_STATEMACHINE
-				is_tared = 1;
-#endif
-
-				DEBUG_PRINT("TIMEOUT: Conversion TARING failed.\r\n");
-				MEASUREMENT_OFF();
-				I2C_PULLUP_OFF();
-
-				state = CHARGING;
-			}
-			break;
-
-		case READING:
-			if (!is_NFC_configured) {
-				state = CONFIG_NFC;
-				break;
-			}
-			if (!is_ADC_configured) {
-				state = CONFIG_ADC;
-				break;
-			}
-			if (!is_tared) {
-				state = TARING;
-				break;
-			}
-			if (is_readed) {
-				state = WRITE_MAILBOX;
-				break;
-			}
-
-			DEBUG_PRINT("READING... \r\n");
-
-			if (!i2c_state)
-				I2C_PULLUP_ON();
-
-			if (!measurement_state) {
-				MEASUREMENT_ON();
-				HAL_Delay(4);
-			}
-
-			ADS1115_Start_SingleShot();
-
-			tickstart = HAL_GetTick();
-			while (!conversion_ready && (HAL_GetTick() - tickstart < 30)) {
-				// Aguarda a interrupção alterar a flag ou estourar 30 ms
-			}
-
-			if (conversion_ready) {
-				uint8_t reg = ADS_REG_CONV;
-				uint8_t data[2];
-
-				HAL_I2C_Master_Transmit(&hi2c1, ADS1115_ADDR, &reg, 1, 100);
-				HAL_I2C_Master_Receive(&hi2c1, ADS1115_ADDR, data, 2, 100);
-
-				raw_val = (data[0] << 8) | data[1];
-				raw_val -= taring_raw_val;
-				DEBUG_PRINT("ADC: %d\r\n", raw_val);
-
-				MEASUREMENT_OFF();
-				I2C_PULLUP_OFF();
-
-				is_readed = 1;
-				conversion_ready = 0;
-
-				state = CHARGING;
-			} else {
-#ifdef DEBUG_STATEMACHINE
-				is_readed = 1;
-#endif
-
-				DEBUG_PRINT("TIMEOUT: Conversion failed.\r\n");
-				MEASUREMENT_OFF();
-				I2C_PULLUP_OFF();
-
-				state = CHARGING;
-			}
-			break;
-
-		case WRITE_MAILBOX:
-			int32_t strain_uE = (raw_val * 1) / 1000;
-
-			is_readed = 0;
-
-			char nfc_buffer[12];
-			memset(nfc_buffer, 0, sizeof(nfc_buffer));
-
-			LongToStr(strain_uE, nfc_buffer);
-
-			I2C_PULLUP_ON();
-			LPD_LOW();
-			HAL_Delay(5);
-
-			uint8_t eh_ctrl = 0;
-			NFC_I2C_READ(0x53, 0x2002, &eh_ctrl, 1);
-			DEBUG_PRINT("[%lu ms] EH_CTRL_Dyn: 0x%02X (VCC_ON = %d)\r\n",
-					HAL_GetTick(), eh_ctrl, (eh_ctrl & 0x08) ? 1 : 0);
-
-			int32_t mb_err = ST25DV_MB_WriteMessage(&st25_driver,
-					(uint8_t*) nfc_buffer, 12);
-
-			I2C_PULLUP_OFF();
-
-			if (mb_err != 0) {
-				DEBUG_PRINT("[%lu ms]  MB write FAIL (Err: %d)\r\n",
-						HAL_GetTick(), (int ) mb_err);
-				state = CHARGING;
-
-#ifdef DEBUG_STATEMACHINE
-				state = SENDING;
-#endif
-			}
-
-			state = SENDING;
-			break;
-
-		case SENDING:
-			EH_Set(0);
-			HAL_Delay(3);
-
-			tickstart = HAL_GetTick();
-			while (!gpo_state && (HAL_GetTick() - tickstart < 50)) {
-				// Aguarda a interrupção alterar a flag ou estourar 30 ms
-			}
-
-			if (gpo_state) {
-				DEBUG_PRINT("Sent successfully! \r\n");
-			} else {
-				DEBUG_PRINT("TIMEOUT: Sending failed.\r\n");
-			}
-
-			LPD_LOW();
-
+			is_tared = read_adc(&taring_raw_val);
 			state = CHARGING;
 			break;
 
+		case READING: {
+			if (!is_NFC_configured) {
+				state = CONFIG_NFC;
+			} else if (!is_tared) {
+				state = TARING;
+			} else if (is_readed) {
+				state = WRITE_MAILBOX;
+			} else {
+				int16_t sample;
+				if (read_adc(&sample)) {
+					raw_val = (int32_t)sample - taring_raw_val;
+					is_readed = 1;
+				}
+				state = CHARGING;
+			}
+			break;
+		}
+
+		case WRITE_MAILBOX: {
+			/* Manter o formato anterior de 12 bytes e a escala do protótipo. */
+			char nfc_buffer[12] = {0};
+			LongToStr(raw_val / 1000, nfc_buffer);
+			uint8_t ctrl;
+			state = CHARGING;
+			if (!nfc_open()) {
+				nfc_errors++;
+				break;
+			}
+			if (!mailbox_ready(&ctrl)) {
+				nfc_errors++;
+				is_NFC_configured = 0;
+				nfc_close();
+				break;
+			}
+			if (ctrl & ST25DV_MB_RF_PUT_MSG) {
+				/* Não sobrescrever uma mensagem enviada pelo leitor. */
+				mb_pending++;
+				nfc_close();
+				break;
+			}
+			if (!(ctrl & ST25DV_MB_HOST_PUT_MSG)) {
+				if (ST25DV_MB_WriteMessage(&st25_driver, (uint8_t *)nfc_buffer,
+						sizeof(nfc_buffer)) != 0) {
+					mb_failed++;
+					nfc_close();
+					break;
+				}
+				mb_written++;
+				is_readed = 0;
+			}
+			/* Se a mensagem anterior ainda está pendente, reabrir a janela RF.
+			   Manter LPD baixo durante o STOP para preservar a mailbox. */
+			if (ST25DV_EH_Disable_Dyn(&st25_driver) != 0) nfc_errors++;
+			I2C_PULLUP_OFF();
+			state = SENDING;
+			break;
+		}
+
+		case SENDING: {
+			Enter_Sleep_Mode(RF_WINDOW_SECONDS);
+			uint8_t ctrl;
+			if (!I2C_PULLUP_ON() || !read_mb_ctrl(&ctrl)) {
+				mb_failed++;
+				nfc_errors++;
+			} else if (!(ctrl & ST25DV_MB_EN_MASK) ||
+					!(ctrl & ST25DV_MB_HOST_CURRENT_MSG) ||
+					(ctrl & (ST25DV_MB_RF_MISS_MSG | ST25DV_MB_RF_PUT_MSG))) {
+				mb_failed++;
+			} else if (ctrl & ST25DV_MB_HOST_PUT_MSG) {
+				mb_pending++;
+			} else {
+				mb_collected++;
+				DEBUG_PRINT("Mailbox lida por RF\r\n");
+			}
+			/* CHARGING restaura EH também após falha ou mensagem pendente. */
+			if (i2c_state) I2C_PULLUP_OFF();
+			state = CHARGING;
+			break;
+		}
 		default:
 			state = CHARGING;
 			break;
@@ -753,7 +735,7 @@ static void MX_GPIO_Init(void)
   __HAL_RCC_GPIOB_CLK_ENABLE();
 
   /*Configure GPIO pin Output Level */
-  HAL_GPIO_WritePin(GPIOA, ACT_Test_Pin|ACT_Pin|ACT_I2C_Pin|LPD_Pin, GPIO_PIN_SET);
+  HAL_GPIO_WritePin(GPIOA, ACT_MEAS_Pin|ACT_I2C_Pin|LPD_Pin, GPIO_PIN_SET);
 
   /*Configure GPIO pins : PC13 PC14 PC15 */
   GPIO_InitStruct.Pin = GPIO_PIN_13|GPIO_PIN_14|GPIO_PIN_15;
@@ -761,25 +743,19 @@ static void MX_GPIO_Init(void)
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   HAL_GPIO_Init(GPIOC, &GPIO_InitStruct);
 
-  /*Configure GPIO pins : PA0 PA1 PA5 PA6
-                           PA11 PA15 */
-  GPIO_InitStruct.Pin = GPIO_PIN_0|GPIO_PIN_1|GPIO_PIN_5|GPIO_PIN_6
-                          |GPIO_PIN_11|GPIO_PIN_15;
+  /*Configure GPIO pins : PA0 PA1 PA2 PA5
+                           PA6 PA7 PA11 PA15 */
+  GPIO_InitStruct.Pin = GPIO_PIN_0|GPIO_PIN_1|GPIO_PIN_2|GPIO_PIN_5
+                          |GPIO_PIN_6|GPIO_PIN_7|GPIO_PIN_11|GPIO_PIN_15;
   GPIO_InitStruct.Mode = GPIO_MODE_ANALOG;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
 
-  /*Configure GPIO pins : ACT_Test_Pin ACT_Pin ACT_I2C_Pin LPD_Pin */
-  GPIO_InitStruct.Pin = ACT_Test_Pin|ACT_Pin|ACT_I2C_Pin|LPD_Pin;
+  /*Configure GPIO pins : ACT_MEAS_Pin ACT_I2C_Pin LPD_Pin */
+  GPIO_InitStruct.Pin = ACT_MEAS_Pin|ACT_I2C_Pin|LPD_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
-  HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
-
-  /*Configure GPIO pins : GPO_Pin ALERT_Pin */
-  GPIO_InitStruct.Pin = GPO_Pin|ALERT_Pin;
-  GPIO_InitStruct.Mode = GPIO_MODE_IT_RISING;
-  GPIO_InitStruct.Pull = GPIO_NOPULL;
   HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
 
   /*Configure GPIO pins : PB0 PB1 PB2 PB10
@@ -793,6 +769,12 @@ static void MX_GPIO_Init(void)
   GPIO_InitStruct.Mode = GPIO_MODE_ANALOG;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
+
+  /*Configure GPIO pin : ALERT_Pin */
+  GPIO_InitStruct.Pin = ALERT_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_IT_FALLING;
+  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  HAL_GPIO_Init(ALERT_GPIO_Port, &GPIO_InitStruct);
 
   /* EXTI interrupt init*/
   HAL_NVIC_SetPriority(EXTI4_15_IRQn, 0, 0);
@@ -809,9 +791,6 @@ void HAL_RTCEx_WakeUpTimerEventCallback(RTC_HandleTypeDef *hrtc) {
 }
 
 void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin) {
-	if (GPIO_Pin == GPO_Pin) {
-		gpo_state = 1;
-	}
 	if (GPIO_Pin == ALERT_Pin) {
 		conversion_ready = 1;
 	}

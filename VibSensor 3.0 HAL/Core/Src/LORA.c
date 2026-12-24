@@ -1,4 +1,14 @@
 #include "LoRa.h"
+#include "SensorPower.h"
+
+/* HAL timeouts keep advancing while the CPU waits for the module. */
+static void LoRa_waitMs(uint32_t milliseconds) {
+    uint32_t began=HAL_GetTick();
+    /* Like HAL_Delay, add one tick so a boundary immediately after the first
+     * read cannot shorten the physical NRESET pulse below its minimum. */
+    uint32_t wait=milliseconds+1U;
+    while((uint32_t)(HAL_GetTick()-began)<wait)SensorPower_WaitForInterrupt();
+}
 
 /* ----------------------------------------------------------------------------- *\
 		name        : newLoRa
@@ -40,10 +50,17 @@ LoRa newLoRa(){
 		returns     : Nothing
 \* ----------------------------------------------------------------------------- */
 void LoRa_reset(LoRa* _LoRa){
+	GPIO_InitTypeDef reset={0};
+	reset.Pin=_LoRa->reset_pin;reset.Mode=GPIO_MODE_OUTPUT_OD;
+	reset.Pull=GPIO_NOPULL;reset.Speed=GPIO_SPEED_FREQ_LOW;
 	HAL_GPIO_WritePin(_LoRa->reset_port, _LoRa->reset_pin, GPIO_PIN_RESET);
-	HAL_Delay(1);
-	HAL_GPIO_WritePin(_LoRa->reset_port, _LoRa->reset_pin, GPIO_PIN_SET);
-	HAL_Delay(100);
+	HAL_GPIO_Init(_LoRa->reset_port,&reset);
+	LoRa_waitMs(1);
+	/* SX1276 manual reset: pull low >100 us, then release to high impedance.
+	 * The module supplies its reset pull-up; never hold NRESET high actively. */
+	reset.Mode=GPIO_MODE_INPUT;HAL_GPIO_Init(_LoRa->reset_port,&reset);
+	/* RFM95 manual reset requires >=5 ms after releasing NRESET. */
+	LoRa_waitMs(10);
 }
 
 /* ----------------------------------------------------------------------------- *\
@@ -334,7 +351,7 @@ void LoRa_setSyncWord(LoRa* _LoRa, uint8_t syncword){
 		returns     : register value
 \* ----------------------------------------------------------------------------- */
 uint8_t LoRa_read(LoRa* _LoRa, uint8_t address){
-	uint8_t read_data;
+	uint8_t read_data=0xFF;
 	uint8_t data_addr;
 
 	data_addr = address & 0x7F;
@@ -428,12 +445,20 @@ uint8_t LoRa_transmit(LoRa* _LoRa, uint8_t* data, uint8_t length, uint16_t timeo
 
 	int mode = _LoRa->current_mode;
 	LoRa_gotoMode(_LoRa, STNBY_MODE);
+    if(mode==SLEEP_MODE)LoRa_waitMs(2);
+    read=LoRa_read(_LoRa,RegDioMapping1);
+    LoRa_write(_LoRa,RegDioMapping1,(read&0x3FU)|0x40U); /* DIO0: TxDone */
+    LoRa_write(_LoRa,RegIrqFlags,0xFF);
 	read = LoRa_read(_LoRa, RegFiFoTxBaseAddr);
 	LoRa_write(_LoRa, RegFiFoAddPtr, read);
 	LoRa_write(_LoRa, RegPayloadLength, length);
 	LoRa_BurstWrite(_LoRa, RegFiFo, data, length);
 	LoRa_gotoMode(_LoRa, TRANSMIT_MODE);
+
+	extern IWDG_HandleTypeDef hiwdg;
+
 	while(1){
+		HAL_IWDG_Refresh(&hiwdg);
 		read = LoRa_read(_LoRa, RegIrqFlags);
 		if((read & 0x08)!=0){
 			LoRa_write(_LoRa, RegIrqFlags, 0xFF);
@@ -446,7 +471,9 @@ uint8_t LoRa_transmit(LoRa* _LoRa, uint8_t* data, uint8_t length, uint16_t timeo
 				return 0;
 			}
 		}
-		HAL_Delay(1);
+		/* Keep the original HAL_Delay tick margin while the radio transmits.
+		 * SLEEP leaves SysTick/SPI running and preserves the polling timeout. */
+		LoRa_waitMs(1);
 	}
 }
 
@@ -461,6 +488,8 @@ uint8_t LoRa_transmit(LoRa* _LoRa, uint8_t* data, uint8_t length, uint16_t timeo
 		returns     : Nothing
 \* ----------------------------------------------------------------------------- */
 void LoRa_startReceiving(LoRa* _LoRa){
+    uint8_t mapping=LoRa_read(_LoRa,RegDioMapping1);
+    LoRa_write(_LoRa,RegDioMapping1,mapping&0x3FU); /* DIO0: RxDone */
 	LoRa_gotoMode(_LoRa, RXCONTIN_MODE);
 }
 
@@ -533,6 +562,8 @@ uint16_t LoRa_init(LoRa* _LoRa){
 	uint8_t    read;
 
 	if(LoRa_isvalid(_LoRa)){
+		/* Reset recovery has completed. Avoid configuring an absent device. */
+		if(LoRa_read(_LoRa,RegVersion)!=0x12U)return LORA_NOT_FOUND;
 		// goto sleep mode:
 			LoRa_gotoMode(_LoRa, SLEEP_MODE);
 			HAL_Delay(10);

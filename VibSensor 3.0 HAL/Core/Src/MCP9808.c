@@ -6,6 +6,7 @@
  */
 
 #include "MCP9808.h"
+#include "SensorMeasurements.h"
 
 static HAL_StatusTypeDef MCP9808_ReadRegister(I2C_HandleTypeDef *hi2c, uint8_t reg, uint8_t *data, uint8_t len);
 static HAL_StatusTypeDef MCP9808_WriteRegister_16(I2C_HandleTypeDef *hi2c, uint8_t reg, uint16_t value);
@@ -29,9 +30,7 @@ HAL_StatusTypeDef MCP9808_Init(I2C_HandleTypeDef *hi2c) {
         return HAL_ERROR;
     }
 
-    MCP9808_WriteRegister_16(hi2c, MCP9808_REG_CONFIG, 0x0000);
-
-    return HAL_OK;
+    return MCP9808_WriteRegister_16(hi2c, MCP9808_REG_CONFIG, 0x0000);
 }
 
 HAL_StatusTypeDef MCP9808_Shutdown(I2C_HandleTypeDef *hi2c) {
@@ -44,6 +43,15 @@ HAL_StatusTypeDef MCP9808_Shutdown(I2C_HandleTypeDef *hi2c) {
 
     conf_shutdown = conf_register | MCP9808_REG_CONFIG_SHUTDOWN;
     return MCP9808_WriteRegister_16(hi2c, MCP9808_REG_CONFIG, conf_shutdown);
+}
+
+HAL_StatusTypeDef MCP9808_ReadConfig(I2C_HandleTypeDef *hi2c, uint16_t *config) {
+    if(!config)return HAL_ERROR;
+    uint8_t bytes[2];
+    HAL_StatusTypeDef status=HAL_I2C_Mem_Read(hi2c,MCP9808_I2C_ADDRESS<<1,
+        MCP9808_REG_CONFIG,I2C_MEMADD_SIZE_8BIT,bytes,2,100);
+    if(status==HAL_OK)*config=((uint16_t)bytes[0]<<8)|bytes[1];
+    return status;
 }
 
 HAL_StatusTypeDef MCP9808_Wake(I2C_HandleTypeDef *hi2c) {
@@ -59,8 +67,8 @@ HAL_StatusTypeDef MCP9808_Wake(I2C_HandleTypeDef *hi2c) {
 }
 
 uint8_t MCP9808_GetResolution(I2C_HandleTypeDef *hi2c) {
-  uint8_t data;
-  MCP9808_ReadRegister(hi2c, MCP9808_REG_RESOLUTION, &data, 2);
+  uint8_t data = 0xFF;
+  MCP9808_ReadRegister(hi2c, MCP9808_REG_RESOLUTION, &data, 1);
   return data;
 }
 
@@ -69,22 +77,14 @@ HAL_StatusTypeDef MCP9808_SetResolution(I2C_HandleTypeDef *hi2c, uint8_t value) 
 }
 
 HAL_StatusTypeDef MCP9808_ReadTemperature(I2C_HandleTypeDef *hi2c, double *temperature) {
+    if(!temperature) return HAL_ERROR;
     uint8_t temp_data[2];
     if (MCP9808_ReadRegister(hi2c, MCP9808_REG_TEMP, temp_data, 2) != HAL_OK) {
         return HAL_ERROR;
     }
 
     uint16_t raw_temp = (temp_data[0] << 8) | temp_data[1];
-    raw_temp &= 0x0FFF;  // Máscara para os 12 bits de dados
-
-    double temp = raw_temp & 0x0FFF;
-    temp /= 16.0;
-
-    if (raw_temp & 0x1000) {
-        temp -= 256.0;
-    }
-
-    *temperature = temp;
+    *temperature = Sensor_TemperatureC(raw_temp);
     return HAL_OK;
 }
 

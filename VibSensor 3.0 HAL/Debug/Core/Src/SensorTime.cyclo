@@ -1,0 +1,6 @@
+../Core/Src/SensorTime.c:9:12:SensorTime_Snapshot	23
+../Core/Src/SensorTime.c:20:5:SensorTime_InitRtc	7
+../Core/Src/SensorTime.c:45:5:SensorTime_Init	10
+../Core/Src/SensorTime.c:64:10:SensorTime_NowMs	7
+../Core/Src/SensorTime.c:77:10:SensorTime_LsiHz	1
+../Core/Src/SensorTime.c:78:5:SensorTime_RtcReady	2

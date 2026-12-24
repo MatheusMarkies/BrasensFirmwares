@@ -61,7 +61,7 @@ main-build: VibSensor.elf secondary-outputs
 
 # Tool invocations
 VibSensor.elf VibSensor.map: $(OBJS) $(USER_OBJS) D:\BrasensFirmwares\VibSensor\ 3.0\ HAL\STM32L053C8TX_FLASH.ld makefile objects.list $(OPTIONAL_TOOL_DEPS)
-	arm-none-eabi-gcc -o "VibSensor.elf" @"objects.list" $(USER_OBJS) $(LIBS) -mcpu=cortex-m0plus -T"D:\BrasensFirmwares\VibSensor 3.0 HAL\STM32L053C8TX_FLASH.ld" --specs=nosys.specs -Wl,-Map="VibSensor.map" -Wl,--gc-sections -static --specs=nano.specs -mfloat-abi=soft -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
+	arm-none-eabi-gcc -o "VibSensor.elf" @"objects.list" $(USER_OBJS) $(LIBS) -mcpu=cortex-m0plus -T"D:\BrasensFirmwares\VibSensor 3.0 HAL\STM32L053C8TX_FLASH.ld" --specs=nosys.specs -Wl,-Map="VibSensor.map" -Wl,--gc-sections -static -u _printf_float --specs=nano.specs -mfloat-abi=soft -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
 	@echo 'Finished building target: $@'
 	@echo ' '
 

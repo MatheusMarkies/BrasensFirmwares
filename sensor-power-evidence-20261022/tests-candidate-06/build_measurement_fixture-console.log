@@ -1,0 +1,12 @@
+{
+  "elf": "D:\\BrasensFirmwares\\sensor-power-evidence-20261022\\tests-candidate-06\\measurement-fixture\\sensor-measurement-fixture.elf",
+  "source_sha256": {
+    "D:\\BrasensFirmwares\\VibSensor 3.0 HAL\\Core\\Src\\main.c": "6defde2156ae64b35639749b488347ee13accfc6ae471d6158c9044126f9f770",
+    "D:\\BrasensFirmwares\\VibSensor 3.0 HAL\\Core\\Src\\LORA.c": "c8489846185ff4ced25a0ded4118c1c3094f7327b9f499bf2eb3fceb47dcfced"
+  },
+  "elf_sha256": "92bfbba5baa8f5e90382b6fb59214a365919ca0837567d0c26cd2170cfd7fb25",
+  "baseline_other_objects": 35,
+  "main_flags_added": "-fno-inline -fno-ipa-cp -fno-ipa-sra",
+  "purpose": "emulation fixture only",
+  "flashed": false
+}

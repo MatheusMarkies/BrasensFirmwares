@@ -1,10 +1,10 @@
-15:42:55 **** Build of configuration Release for project VibSensor ****
+11:27:33 **** Incremental Build of configuration Debug for project VibSensor ****
 make -j12 all 
 arm-none-eabi-size  VibSensor.elf 
    text	   data	    bss	    dec	    hex	filename
-  34000	     92	   3500	  37592	   92d8	VibSensor.elf
+  56964	    488	   6008	  63460	   f7e4	VibSensor.elf
 Finished building: default.size.stdout
  
 
-15:42:55 Build Finished. 0 errors, 0 warnings. (took 672ms)
+11:27:34 Build Finished. 0 errors, 0 warnings. (took 326ms)
 

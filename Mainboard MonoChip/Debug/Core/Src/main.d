@@ -30,7 +30,14 @@ Core/Src/main.o: ../Core/Src/main.c ../Core/Inc/main.h \
  ../Drivers/STM32L0xx_HAL_Driver/Inc/stm32l0xx_hal_uart.h \
  ../Drivers/STM32L0xx_HAL_Driver/Inc/stm32l0xx_hal_uart_ex.h \
  ../Core/Inc/LoRa.h ../Core/Inc/main.h ../Core/Inc/FRAM.h \
- ../Core/Inc/BrasensFirmware.h ../Core/Inc/cJSON.h
+ ../Core/Inc/BrasensFirmware.h ../Core/Inc/FramQueue.h \
+ ../Core/Inc/DeliveryFrame.h ../Core/Inc/DeliveryProtocol.h \
+ ../Core/Inc/BrasensFirmware.h ../Core/Inc/FRAM.h \
+ ../Core/Inc/CaptureProtocolV2.h ../Core/Inc/NetworkProtocol.h \
+ ../Core/Inc/HttpDelivery.h ../Core/Inc/HttpDeliveryV2.h \
+ ../Core/Inc/HttpDelivery.h ../Core/Inc/ServerReplyV2.h \
+ ../Core/Inc/MainboardHealth.h ../Core/Inc/NetworkGateway.h \
+ ../Core/Inc/FramQueue.h ../Core/Inc/NetworkHttp.h ../Core/Inc/cJSON.h
 ../Core/Inc/main.h:
 ../Drivers/STM32L0xx_HAL_Driver/Inc/stm32l0xx_hal.h:
 ../Core/Inc/stm32l0xx_hal_conf.h:
@@ -66,4 +73,19 @@ Core/Src/main.o: ../Core/Src/main.c ../Core/Inc/main.h \
 ../Core/Inc/main.h:
 ../Core/Inc/FRAM.h:
 ../Core/Inc/BrasensFirmware.h:
+../Core/Inc/FramQueue.h:
+../Core/Inc/DeliveryFrame.h:
+../Core/Inc/DeliveryProtocol.h:
+../Core/Inc/BrasensFirmware.h:
+../Core/Inc/FRAM.h:
+../Core/Inc/CaptureProtocolV2.h:
+../Core/Inc/NetworkProtocol.h:
+../Core/Inc/HttpDelivery.h:
+../Core/Inc/HttpDeliveryV2.h:
+../Core/Inc/HttpDelivery.h:
+../Core/Inc/ServerReplyV2.h:
+../Core/Inc/MainboardHealth.h:
+../Core/Inc/NetworkGateway.h:
+../Core/Inc/FramQueue.h:
+../Core/Inc/NetworkHttp.h:
 ../Core/Inc/cJSON.h:

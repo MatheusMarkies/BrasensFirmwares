@@ -3,23 +3,27 @@
 	<item key="hasShownOverlayPopupBefore" value="true"/>
 	<item key="replaceBarOpen" value="true"/>
 	<list key="searchhistory">
+		<item value="CKP_CMP_TIM_Init_Config"/>
+		<item value="is_enabled"/>
+		<item value="initialized"/>
+		<item value="U6_VBAT_EXT"/>
+		<item value="target_voltage_rms "/>
+		<item value="ENGINE_CKP_Callback"/>
+		<item value="ENGINE_ScheduleControl"/>
+		<item value="ua_cal_v"/>
+		<item value="ua_v"/>
+		<item value="supply_voltage"/>
+		<item value="DEBUG_PRINT"/>
+		<item value="HAL_UART_Transmit"/>
 		<item value="ADS1115_Start_SingleShot"/>
 		<item value="ADS1115"/>
 		<item value="MEASUREMENT_OFF"/>
-		<item value="MEASUREMENT_ON"/>
-		<item value="ST25DV_MB_Enable_Dyn"/>
-		<item value="ADS1115_Init"/>
-		<item value="isConfigured"/>
-		<item value="prov_is_done"/>
-		<item value="PROV_MAGIC"/>
-		<item value="peripherals_wake"/>
-		<item value="HAL_GPIO_EXTI_IRQHandler"/>
-		<item value="GPO_Init"/>
-		<item value="SENDING"/>
-		<item value="NFC_Provision"/>
-		<item value="HAL_GPIO_EXTI"/>
 	</list>
 	<list key="replacehistory">
+		<item value="CKP_CMP_TIM_HANDLE"/>
+		<item value="INJECTION_TIM_HANDLE"/>
+		<item value="IGNITION_TIM_HANDLE"/>
+		<item value="INC_CRANKANDCAM_DRIVER"/>
 		<item value="DEBUG_PRINT("/>
 		<item value="LOG_PRINT("/>
 		<item value="printf"/>

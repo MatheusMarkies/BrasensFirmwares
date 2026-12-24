@@ -1,0 +1,7 @@
+D:\BrasensFirmwares\VibSensor 3.0 HAL\Core\Src\SensorPower.c:17:6:SensorPower_Init	8	static
+D:\BrasensFirmwares\VibSensor 3.0 HAL\Core\Src\SensorPower.c:32:6:SensorPower_RadioEvent	0	static
+D:\BrasensFirmwares\VibSensor 3.0 HAL\Core\Src\SensorPower.c:33:6:SensorPower_RadioConsumed	0	static
+D:\BrasensFirmwares\VibSensor 3.0 HAL\Core\Src\SensorPower.c:34:6:SensorPower_RtcEvent	0	static
+D:\BrasensFirmwares\VibSensor 3.0 HAL\Core\Src\SensorPower.c:36:6:SensorPower_WaitForInterrupt	8	static,ignoring_inline_asm
+D:\BrasensFirmwares\VibSensor 3.0 HAL\Core\Src\SensorPower.c:51:6:SensorPower_IdleUntil	184	static,ignoring_inline_asm
+D:\BrasensFirmwares\VibSensor 3.0 HAL\Core\Src\SensorPower.c:131:6:Enter_Sleep_Mode	8	static

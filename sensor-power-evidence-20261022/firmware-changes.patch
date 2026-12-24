@@ -1,0 +1,244 @@
+--- before/Core/Src/main.c
++++ after/Core/Src/main.c
+@@ -890,11 +890,26 @@
+ 
+     // 6. BUF_CNTL2 (0x3B): Liga o Buffer e define a resolução
+     // BUFE=1, BRES=1 (16 bits), BFIE=0, SMP9=0, SMP8=1, Modo FIFO=00 -> 0xC4
++    /* BUF_CNTL2 may only be changed in standby (PC1=0). Startup samples are
++     * discarded with BUF_CLEAR after stabilization, with the ADC still active. */
+     if(KX122_WriteRegister(hspi, BUF_CNTL2, 0xE4)!=HAL_OK) return HAL_ERROR;
+ 
+     // 7. Retorna ao estado de operação forçadamente (PC1 = 1)
+     uint8_t op_mode = KX122_CNTL1_VAL | (1 << 7);
+-    return KX122_WriteRegister(hspi, KX122_CNTL1, op_mode);
++    if(KX122_WriteRegister(hspi, KX122_CNTL1, op_mode)!=HAL_OK)return HAL_ERROR;
++    /* This is the final PC1 transition. Waiting before this configuration would
++     * not settle the actual acquisition. Retain the conservative 1300 ms limit
++     * and keep the external ADC running while the MCU uses STOP. */
++    /* RTC subsecond quantization is <=5.34 ms at the supported LSI minimum. */
++    uint32_t deadline=SensorTime_NowMs()+1306U;
++    while(SensorDeadline_Remaining(SensorTime_NowMs(),deadline)) {
++        SensorPower_IdleUntil(deadline,SENSOR_POWER_IDLE);
++        if(SensorDeadline_Remaining(SensorTime_NowMs(),deadline))SensorPower_WaitForInterrupt();
++    }
++    if(KX122_WriteRegister(hspi,BUF_CLEAR,0x80)!=HAL_OK)return HAL_ERROR;
++    uint8_t interruptRelease;
++    if(KX122_ReadRegister(hspi,0x17,&interruptRelease)!=HAL_OK)return HAL_ERROR;
++    return HAL_OK;
+ }
+ 
+ HAL_StatusTypeDef KX122_GetBufferSize(SPI_HandleTypeDef *hspi, uint8_t *data) {
+@@ -1087,8 +1102,13 @@
+ HAL_StatusTypeDef readTemperature(I2C_HandleTypeDef *hi2c, double *temperature) {
+     HAL_IWDG_Refresh(&hiwdg);
+     if(!temperature || MCP9808_Wake(hi2c)!=HAL_OK) return HAL_ERROR;
+-    uint32_t began=HAL_GetTick();
+-    while(HAL_GetTick()-began<300U) { HAL_IWDG_Refresh(&hiwdg);SensorPower_WaitForInterrupt(); }
++    /* Called after acquisition with the radio asleep. The external converter
++     * continues running in MCU STOP; its 300 ms settling interval is retained. */
++    uint32_t deadline=SensorTime_NowMs()+300U;
++    while(SensorDeadline_Remaining(SensorTime_NowMs(),deadline)) {
++        SensorPower_IdleUntil(deadline,SENSOR_POWER_IDLE);
++        if(SensorDeadline_Remaining(SensorTime_NowMs(),deadline))SensorPower_WaitForInterrupt();
++    }
+     HAL_IWDG_Refresh(&hiwdg);
+     HAL_StatusTypeDef status=MCP9808_ReadTemperature(hi2c,temperature);
+     HAL_IWDG_Refresh(&hiwdg);
+@@ -1580,7 +1600,13 @@
+         if(!SensorV2_Replay(&hi2c1,&sensorJournal)) sensorJournalReady=0;
+         DEBUG_PRINT("Mainboard requested replay: v2 capture preserved, restarting at sample 0\r\n");return;
+     }
+-    if(!confirmed || confirmed==NETWORK_CUSTODY_PENDING) { Sensor_ScheduleRetry();DEBUG_PRINT("No final receipt: v2 data retained, retry scheduled\r\n");return; }
++    if(!confirmed || confirmed==NETWORK_CUSTODY_PENDING) {
++        Sensor_ScheduleRetry();
++        char message[120];snprintf(message,sizeof(message),
++            "No final receipt: type=%c result=%d session=%lu pending=%u; v2 data retained, retry scheduled\r\n",
++            packet[0],confirmed,(unsigned long)sensorJournal.session,(unsigned)sensorJournal.pending);
++        DEBUG_PRINT(message);return;
++    }
+     if(!SensorV2_AcknowledgePacket(&hi2c1,&sensorJournal)) sensorJournalReady=0;
+ }
+ static int SensorV2_SealCapture(uint32_t rawCrc) {
+@@ -1696,6 +1722,8 @@
+ #endif
+ static int Sensor_RadioInit(void) {
+     sensorRadioReady=0;
++    /* There is no valid response window while recovering an unavailable radio. */
++    SensorPower_RadioConsumed();
+     HAL_IWDG_Refresh(&hiwdg);DEBUG_PRINT("LoRa reset...\r\n");
+     LoRa_reset(&myLoRa);
+     HAL_IWDG_Refresh(&hiwdg);DEBUG_PRINT("LoRa init...\r\n");
+@@ -1723,7 +1751,12 @@
+     return sensorRadioReady;
+ }
+ static int Sensor_RadioSleep(void) {
+-    if(!sensorRadioReady)return 1;
++    if(!sensorRadioReady) {
++        /* A spurious DIO edge must not block STOP during the recovery backoff. */
++        uint32_t mask=__get_PRIMASK();__disable_irq();
++        __HAL_GPIO_EXTI_CLEAR_IT(DIO_Pin);NVIC_ClearPendingIRQ(EXTI0_1_IRQn);
++        SensorPower_RadioConsumed();__set_PRIMASK(mask);return 1;
++    }
+     if(myLoRa.current_mode!=SLEEP_MODE)LoRa_gotoMode(&myLoRa,SLEEP_MODE);
+     uint8_t mode=LoRa_read(&myLoRa,RegOpMode);
+     if((mode&0x87U)!=0x80U) {
+@@ -1751,12 +1784,8 @@
+     if(KX122_ReadRegister(&hspi2,KX122_CNTL1,&control)!=HAL_OK ||
+        !!(control&KX122_CNTL1_PC1)!=!!active)return HAL_ERROR;
+     sensorAccelSleeping=!active;
+-    if(active) {
+-        /* The datasheet specifies up to 1300 ms across ODR/power settings.
+-         * Clear/configure the FIFO only after startup, before taking samples. */
+-        uint32_t began=HAL_GetTick();
+-        while((uint32_t)(HAL_GetTick()-began)<1300U)SensorPower_WaitForInterrupt();
+-    }
++    /* Acquisition startup is waited after the final PC1 transition in
++     * KX122_ConfigFIFO_Interrupt(), before clearing startup samples. */
+     return HAL_OK;
+ }
+ #if defined(BRASENS_SENSOR_POWER_DIAGNOSTIC) && BRASENS_SENSOR_POWER_DIAGNOSTIC
+@@ -1969,6 +1998,9 @@
+                     DEBUG_PRINT("Accelerometer FIFO timeout; capture not committed\r\n");
+                     return;
+                 }
++                /* SysTick wakes in <=1 ms; at 3200 Hz this adds <=4 XYZ sets,
++                 * well within the FIFO headroom. Keep SPI/TIM2 running here. */
++                if(!Sensor_FifoReady(fifo_level,chunk_target))SensorPower_WaitForInterrupt();
+             } while (!Sensor_FifoReady(fifo_level,chunk_target));
+ 
+ 			// 2. Lê o lote de amostras via SPI (Blocking, pois DMA não está configurado)
+@@ -1997,6 +2029,12 @@
+ 			samples_read += chunk_target;
+             captureDiagnostics[2]=samples_read;captureDiagnostics[7]=HAL_GetTick();
+ 		}
++
++#if BRASENS_SENSOR_LOWPOWER
++        /* All XYZ samples are already stored; stop the ADC before sealing,
++         * temperature conversion and delivery. Preserve data if standby fails. */
++        if(Sensor_AccelActive(0)!=HAL_OK)DEBUG_PRINT("Accelerometer standby failed after capture\r\n");
++#endif
+ 
+ 
+ 
+--- before/Core/Src/LORA.c
++++ after/Core/Src/LORA.c
+@@ -1,4 +1,14 @@
+ #include "LoRa.h"
++#include "SensorPower.h"
++
++/* HAL timeouts keep advancing while the CPU waits for the module. */
++static void LoRa_waitMs(uint32_t milliseconds) {
++    uint32_t began=HAL_GetTick();
++    /* Like HAL_Delay, add one tick so a boundary immediately after the first
++     * read cannot shorten the physical NRESET pulse below its minimum. */
++    uint32_t wait=milliseconds+1U;
++    while((uint32_t)(HAL_GetTick()-began)<wait)SensorPower_WaitForInterrupt();
++}
+ 
+ /* ----------------------------------------------------------------------------- *\
+ 		name        : newLoRa
+@@ -45,11 +55,12 @@
+ 	reset.Pull=GPIO_NOPULL;reset.Speed=GPIO_SPEED_FREQ_LOW;
+ 	HAL_GPIO_WritePin(_LoRa->reset_port, _LoRa->reset_pin, GPIO_PIN_RESET);
+ 	HAL_GPIO_Init(_LoRa->reset_port,&reset);
+-	HAL_Delay(1);
++	LoRa_waitMs(1);
+ 	/* SX1276 manual reset: pull low >100 us, then release to high impedance.
+ 	 * The module supplies its reset pull-up; never hold NRESET high actively. */
+ 	reset.Mode=GPIO_MODE_INPUT;HAL_GPIO_Init(_LoRa->reset_port,&reset);
+-	HAL_Delay(100);
++	/* RFM95 manual reset requires >=5 ms after releasing NRESET. */
++	LoRa_waitMs(10);
+ }
+ 
+ /* ----------------------------------------------------------------------------- *\
+@@ -434,7 +445,7 @@
+ 
+ 	int mode = _LoRa->current_mode;
+ 	LoRa_gotoMode(_LoRa, STNBY_MODE);
+-    if(mode==SLEEP_MODE)HAL_Delay(2);
++    if(mode==SLEEP_MODE)LoRa_waitMs(2);
+     read=LoRa_read(_LoRa,RegDioMapping1);
+     LoRa_write(_LoRa,RegDioMapping1,(read&0x3FU)|0x40U); /* DIO0: TxDone */
+     LoRa_write(_LoRa,RegIrqFlags,0xFF);
+@@ -460,7 +471,9 @@
+ 				return 0;
+ 			}
+ 		}
+-		HAL_Delay(1);
++		/* Keep the original HAL_Delay tick margin while the radio transmits.
++		 * SLEEP leaves SysTick/SPI running and preserves the polling timeout. */
++		LoRa_waitMs(1);
+ 	}
+ }
+ 
+@@ -549,6 +562,8 @@
+ 	uint8_t    read;
+ 
+ 	if(LoRa_isvalid(_LoRa)){
++		/* Reset recovery has completed. Avoid configuring an absent device. */
++		if(LoRa_read(_LoRa,RegVersion)!=0x12U)return LORA_NOT_FOUND;
+ 		// goto sleep mode:
+ 			LoRa_gotoMode(_LoRa, SLEEP_MODE);
+ 			HAL_Delay(10);
+--- before/Core/Src/SensorPower.c
++++ after/Core/Src/SensorPower.c
+@@ -16,6 +16,16 @@
+ 
+ void SensorPower_Init(RTC_HandleTypeDef *rtc,IWDG_HandleTypeDef *watchdog) {
+     wakeRtc=rtc;wakeWatchdog=watchdog;
++#if BRASENS_SENSOR_LOWPOWER
++    /* Probe debug bits can survive a target reset. Keep SWD in RUN while
++     * allowing real sleep/STOP even with the probe physically attached. */
++    HAL_DBGMCU_DisableDBGSleepMode();
++    HAL_DBGMCU_DisableDBGStopMode();
++    HAL_DBGMCU_DisableDBGStandbyMode();
++    HAL_PWREx_EnableUltraLowPower();
++    /* Wait for the internal reference on wake instead of using it unstabilized. */
++    HAL_PWREx_DisableFastWakeUp();
++#endif
+     __HAL_RCC_WAKEUPSTOP_CLK_CONFIG(RCC_STOP_WAKEUPCLOCK_HSI);
+     powerDiagnostics[3]=SensorTime_LsiHz();
+ }
+@@ -91,10 +101,14 @@
+         __DSB();HAL_PWR_EnterSTOPMode(PWR_LOWPOWERREGULATOR_ON,PWR_STOPENTRY_WFI);
+         HAL_IWDG_Refresh(wakeWatchdog);
+         /* STOPWUCK selects the same 16 MHz HSI as the run configuration. */
+-        SystemCoreClockUpdate();
+         RCC->APB1ENR=(RCC->APB1ENR&~off1)|(apb1&off1);
+         RCC->APB2ENR=(RCC->APB2ENR&~off2)|(apb2&off2);
+-        if(SystemCoreClock!=16000000U || HAL_InitTick(TICK_INT_PRIORITY)!=HAL_OK) {
++        /* STOP retains SysTick LOAD/VAL and all prescalers. HSI is both RUN
++         * and wake clock, so reinitializing the same 1 kHz timer wastes every
++         * wake-up. Verify the actual source before retaining that timebase. */
++        if(SystemCoreClock!=16000000U ||
++           __HAL_RCC_GET_SYSCLK_SOURCE()!=RCC_SYSCLKSOURCE_STATUS_HSI ||
++           !__HAL_RCC_GET_FLAG(RCC_FLAG_HSIRDY)) {
+             powerDiagnostics[4]=4;powerDiagnostics[0]=3;
+             HAL_ResumeTick();__set_PRIMASK(mask);
+             /* Reboot reloads the durable journal; do not sample on a bad clock. */
+@@ -104,7 +118,10 @@
+         HAL_IWDG_Refresh(wakeWatchdog);powerDiagnostics[0]=0;++powerDiagnostics[1];
+         uint32_t elapsed=SensorTime_NowMs()-before;powerDiagnostics[5]=elapsed;
+         if(HAL_RTCEx_DeactivateWakeUpTimer(wakeRtc)!=HAL_OK){powerDiagnostics[4]=5;return;}
+-        if(!elapsed){powerDiagnostics[4]=6;return;}
++        if(!SensorTime_RtcReady()){powerDiagnostics[4]=6;return;}
++        /* An external IRQ can wake before one RTC subsecond quantum elapsed.
++         * Zero rounded milliseconds is an early wake, not a failed RTC. */
++        if(!elapsed)return;
+         if(radioEvent)return;
+     }
+ #else
+--- before/Core/Inc/SensorPowerPolicy.h
++++ after/Core/Inc/SensorPowerPolicy.h
+@@ -9,7 +9,9 @@
+ #define BRASENS_SENSOR_DEBUG 1
+ #endif
+ #ifndef BRASENS_SENSOR_STOP_MAX_MS
+-#define BRASENS_SENSOR_STOP_MAX_MS 100U
++/* Keep the original watchdog timeout. Its conservative half-period budget is
++ * 136 ms at the specified 60 kHz LSI limit; 130 ms reduces needless wake-ups. */
++#define BRASENS_SENSOR_STOP_MAX_MS 130U
+ #endif
+ #define SENSOR_STOP_MIN_MS 5U
+ #define SENSOR_IWDG_FASTEST_HZ 60000U

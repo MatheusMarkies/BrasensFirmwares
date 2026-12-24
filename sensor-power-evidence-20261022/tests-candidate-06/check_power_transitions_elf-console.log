@@ -1,0 +1,20 @@
+{
+  "groups_passed": 10,
+  "checks": [
+    "actual HAL clears debug retention and enables ULP with FWU disabled",
+    "absent radio clears stale event and pending IRQ while preserving PRIMASK",
+    "lost radio configuration clears event and retains five-second recovery",
+    "verified radio sleep clears expired response IRQ",
+    "radio reset uses one-ms low and ten-ms released wait, each with one-tick margin with WFI",
+    "absent radio exits initialization before configuration writes",
+    "FIFO configuration waits after final PC1, clears startup samples, supports rollover and shallow fallback",
+    "every FIFO configuration or final release bus failure aborts immediately",
+    "temperature conversion retains settling time across STOP, rollover and shallow fallback",
+    "temperature wake failure aborts and read failure still shuts down the converter"
+  ],
+  "elf": "D:\\BrasensFirmwares\\sensor-power-evidence-20261022\\tests-candidate-06\\measurement-fixture\\sensor-measurement-fixture.elf",
+  "elf_sha256": "92bfbba5baa8f5e90382b6fb59214a365919ca0837567d0c26cd2170cfd7fb25",
+  "execution": "production ARM main/LoRa/power/HAL under Unicorn with simulated peripheral/timing fixtures",
+  "physical_timing_validated": false,
+  "flashed": false
+}

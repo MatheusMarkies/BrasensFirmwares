@@ -1,0 +1,79 @@
+{
+  "relevant_tables": [
+    "asset",
+    "asset_summarydto",
+    "asset_tree",
+    "capture_axis_metrics",
+    "capture_history",
+    "capture_raw_archive",
+    "capture_regime_review",
+    "device_capture_state",
+    "sensor_capture",
+    "sensor_device",
+    "vibration_sensor_missing_packages",
+    "vibration_sensor_reading",
+    "vibration_sensor_reading_statistical_values"
+  ],
+  "asset_columns": [
+    "id",
+    "added",
+    "base",
+    "asset_key",
+    "last_communication",
+    "alert_level",
+    "location",
+    "name",
+    "pas_number",
+    "power",
+    "rpm",
+    "type",
+    "asset_tree_id",
+    "location_id",
+    "organization_id",
+    "mainboard_key",
+    "sensor_uid"
+  ],
+  "read_only": true,
+  "bench_assets": [
+    {
+      "key": "1111A",
+      "id": "55db633d-7af1-4a00-8c09-38c533b4b732",
+      "last_communication": "2026-10-12 16:45:56.011341"
+    }
+  ],
+  "device_capture_state_columns": [
+    "asset_id",
+    "session_counter",
+    "completed_sequence",
+    "retired_sequence"
+  ],
+  "sensor_device_columns": [
+    "sensor_uid",
+    "association_generation",
+    "completed_sequence",
+    "last_received_at",
+    "legacy_key",
+    "mainboard_key",
+    "retired_sequence",
+    "session_counter",
+    "asset_id"
+  ],
+  "recent_sensor_devices": [
+    {
+      "uid": "1047383132343238002f004d",
+      "legacy_key": "1111B",
+      "mainboard_key": "MB-1447383039363133002a0041",
+      "session_counter": "1",
+      "asset_id": null,
+      "last_received_at": "2026-10-22 17:46:13.310081"
+    },
+    {
+      "uid": "1047383132343238004f004b",
+      "legacy_key": "1111A",
+      "mainboard_key": "MB-1447383039363133002a0041",
+      "session_counter": "0",
+      "asset_id": "55db633d-7af1-4a00-8c09-38c533b4b732",
+      "last_received_at": "2026-10-12 16:45:55.909046"
+    }
+  ]
+}

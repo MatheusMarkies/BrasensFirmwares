@@ -1,0 +1,8 @@
+{
+  "groups_passed": 17,
+  "new_groups": 2,
+  "failure_line": 0,
+  "finished": 1,
+  "execution": "ARM production network and v2 journal; simulated clock, radio and FRAM, including lost late C, retransmission, wrong CRC and late P; no physical RF proof",
+  "fixture_sha256": "404f57bb43521c8f9428afa4cdcefaaef17cb5e73eb7053d213e579627450dd8"
+}

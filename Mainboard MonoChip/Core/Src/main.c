@@ -28,6 +28,16 @@
 #include "LoRa.h"
 #include "FRAM.h"
 #include "BrasensFirmware.h"
+#include "FramQueue.h"
+#include "HttpDelivery.h"
+#include "HttpDeliveryV2.h"
+#include "ServerReplyV2.h"
+#include "MainboardHealth.h"
+#include "NetworkGateway.h"
+#include "NetworkHttp.h"
+#ifndef BRASENS_NETWORK_ENABLED
+#define BRASENS_NETWORK_ENABLED 1
+#endif
 #include <cJSON.h>
 /* USER CODE END Includes */
 
@@ -39,13 +49,7 @@
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
 typedef struct {
-	float x;
-	float y;
-	float z;
-} Vibration;
-
-typedef struct {
-	uint8_t rxBuffer[60];
+	uint8_t rxBuffer[255];
 	char type;
 } LoRa_Data;
 
@@ -80,6 +84,12 @@ static void MX_USART2_UART_Init(void);
 static void MX_IWDG_Init(void);
 /* USER CODE BEGIN PFP */
 #define COM_PRINT(msg) HAL_UART_Transmit(&huart2, (uint8_t*)msg, strlen(msg), 200)
+void SENDING_ACK(const void *packet, uint16_t length);
+static int Gateway_UploadNext(void);
+static int Gateway_SendHeartbeat(void);
+static void Gateway_Identity(void);
+static void Gateway_ServiceDelay(uint32_t duration);
+void Process_LoRa_Ring(void);
 
 void setup(void);
 void loop(void);
@@ -89,17 +99,11 @@ void GSM_RX_Callback(void);
 void GSM_TX_Callback(void);
 void MSP_RX_Callback(void);
 void MSP_TX_Callback(void);
-void CHAR_NOT_FOUND_EXCEPTION(void);
-void BEHAVIOR_Initialize_DataIndices(uint16_t size);
-char BEHAVIOR_GET_Next_Send_Item(void);
-void BEHAVIOR_ADD_Item_To_DataIndices(char item);
-void BEHAVIOR_REMOVE_First_Item_From_DataIndices(void);
-uint16_t BEHAVIOR_Send_Next_Struct_In_FRAM(char next);
-void BEHAVIOR_Reorganize_FRAM(void);
 cJSON* transmission_data_to_json(const Transmission_Data *data);
 cJSON* transmission_vibrationpackage_to_json(
 		const Transmission_VibrationPackage *vibrationPackage);
-char* GSM_Send_HTTP_POST(char *json);
+uint16_t GSM_Send_HTTP_POST(char *json);
+uint8_t sendATWithTimeOut(char command[], char answer[], uint32_t timeout_ms);
 void GSM_PDP_Context_Activate(char *apn, char *user, char *pwd);
 uint8_t GSM_Disconnect_TCP(void);
 
@@ -107,19 +111,15 @@ uint8_t GSM_Disconnect_TCP(void);
 
 LoRa myLoRa;
 
-#define LORA_DATA_BUFFER_SIZE 8
-volatile LoRa_Data LoRa_Data_transient_buffer[LORA_DATA_BUFFER_SIZE];
-uint8_t total_LoRa_Data_registred = 0;
-
+// LORA_DATA_BUFFER_SIZE transient buffer removido para salvar 1KB de RAM
 uint8_t packet_size = 0;
 uint8_t lora_recived_package = 0;
 
-#define LORA_RING_SIZE 16 /* 16 x 61 B ~ 1 KB; cabe com folga apos remover o buffer NACK (M8) */
-volatile LoRa_Data lora_ring[LORA_RING_SIZE];
-volatile uint8_t lora_ring_head = 0; /* escrito APENAS pelo ISR  */
-volatile uint8_t lora_ring_tail = 0; /* escrito APENAS pelo loop */
+volatile uint32_t last_lora_receive_timestamp = 0;
 
-uint8_t rxBuffer[120];
+/* ISR only marks work; SPI transactions run in the foreground. */
+volatile uint8_t lora_irq_pending = 0;
+
 Transmission_Data data;
 Transmission_VibrationPackage vibrationPackage;
 FRAM_Metadata metadata;
@@ -129,16 +129,20 @@ char user[] = "tim";
 char pwd[] = "tim";
 
 /* BEHAVIOR */
-#define MAX_DATA_INDICES 300
-
-char dataIndices[MAX_DATA_INDICES];
-uint16_t dataIndicesSize = 0;
-uint16_t reorganizeStartAddress = 0;
+static FramQueue gatewayQueue;
+static int Gateway_NetworkSend(const uint8_t *frame,uint16_t length,void *context);
+#if BRASENS_NETWORK_ENABLED
+static NetworkGateway gatewayNetwork;
+#endif
+static char mainboardKey[MAINBOARD_KEY_SIZE];
+static uint32_t lastHealthProofTick, lastHeartbeatAttemptTick;
+static uint8_t mainboardHasProof, heartbeatAttempted;
 typedef enum {
 	FREE_STATUS = 0, RECEIVING = 1
 } MSPStatus;
 
-uint8_t MSP_RX_Buffer[500];
+/* The inactive UART bridge retains only bounded RD/NX/OK control input. */
+uint8_t MSP_RX_Buffer[32];
 uint8_t MSP_RX_Stream_Data = 0;
 int MSP_Stream_Index = 0;
 uint32_t lastMSPRxTick = 0;
@@ -147,7 +151,7 @@ MSPStatus mspStatus = FREE_STATUS;
 const uint32_t MSP_TIMEOUT = 10 * 1000;
 const uint32_t GSM_TIMEOUT = 15 * 1000;
 const uint32_t LED_BLINK_DURATION_MS = 150;
-const uint32_t SEND_ATTEMPT_INTERVAL_MS = 500;
+static uint32_t uploadRetryDelayMs = 100;
 const uint32_t READ_SERIAL_INTERVAL_MS = 20;
 const uint32_t SEND_AT_INTERVAL_MS = 50;
 
@@ -171,11 +175,14 @@ typedef enum {
 
 uint8_t GSM_RX_Buffer[500];
 uint8_t GSM_RX_Stream_Data = 0;
-int GSM_Stream_Index = 0;
+volatile int GSM_Stream_Index = 0;
+static volatile uint8_t gsmRxOverflow;
+static uint8_t gatewayServerReply[CAPTURE_V2_C_SIZE];
+static uint16_t gatewayServerReplyLength;
 
 uint32_t lastRxTick = 0;
 
-GSMStatus gsmStatus = FREE;
+volatile GSMStatus gsmStatus = FREE;
 /* GSM */
 
 int started = 0;
@@ -464,7 +471,7 @@ static void MX_USART2_UART_Init(void)
 
   /* USER CODE END USART2_Init 1 */
   huart2.Instance = USART2;
-  huart2.Init.BaudRate = 1000000;
+  huart2.Init.BaudRate = 115200;
   huart2.Init.WordLength = UART_WORDLENGTH_8B;
   huart2.Init.StopBits = UART_STOPBITS_1;
   huart2.Init.Parity = UART_PARITY_NONE;
@@ -560,9 +567,9 @@ void I2C_Scan() {
 
 void INIT_GSM_K() {
 	HAL_GPIO_WritePin(K_GPIO_Port, K_Pin, GPIO_PIN_RESET);
-	HAL_Delay(100);
+	Gateway_ServiceDelay(100);
 	HAL_GPIO_WritePin(K_GPIO_Port, K_Pin, GPIO_PIN_SET);
-	HAL_Delay(1000);
+	Gateway_ServiceDelay(1000);
 	HAL_GPIO_WritePin(K_GPIO_Port, K_Pin, GPIO_PIN_RESET);
 }
 
@@ -584,7 +591,7 @@ void setup() {
 	myLoRa.spredingFactor = SF_7;
 	myLoRa.bandWidth = BW_125KHz;
 	myLoRa.crcRate = CR_4_5;
-	myLoRa.power = POWER_20db;
+	myLoRa.power = POWER_14db;
 	myLoRa.overCurrentProtection = 100;
 	myLoRa.preamble = 8;
 
@@ -600,23 +607,35 @@ void setup() {
 
 	LoRa_startReceiving(&myLoRa);
 
-	FRAM_Format(&hi2c1, &metadata);
+	if (!FramQueue_Init(&gatewayQueue, &hi2c1)) {
+        DEBUG_PRINT("FRAM queue recovery failed: queue unavailable, ACK disabled\r\n");
+    } else {
+        char message[80];
+        snprintf(message, sizeof(message), "FRAM queue recovered at startup: %lu pending packets\r\n", (unsigned long)gatewayQueue.state.count);
+        DEBUG_PRINT(message);
+    }
+	Gateway_Identity();
+#if BRASENS_NETWORK_ENABLED
+    uint8_t radioUid[12];Network_Uid(radioUid,HAL_GetUIDw0(),HAL_GetUIDw1(),HAL_GetUIDw2());
+    NetworkGateway_Init(&gatewayNetwork,radioUid);
+#endif
+    started=1; /* Association remains local while the modem is being initialized. */
 
 	HAL_GPIO_WritePin(DEBUG_LED_GPIO_Port, DEBUG_LED_Pin, GPIO_PIN_SET);
 	I2C_Scan();
 
 	INIT_GSM_K();
 
-	BEHAVIOR_Initialize_DataIndices(0);
+
 
 	//sendAT("AT+CRESET\r\n", "OK");
 	//sendAT("AT+HTTPTERM\r\n", "OK");
-	HAL_Delay(2000);
+	Gateway_ServiceDelay(2000);
 
 	//sendAT("AT+CMEE=2\r\n", "OK");
 	GSM_PDP_Context_Activate(apn, user, pwd);
 
-	HAL_Delay(2000);
+	Gateway_ServiceDelay(2000);
 	HAL_GPIO_WritePin(DEBUG_LED_GPIO_Port, DEBUG_LED_Pin, GPIO_PIN_RESET);
 
 	started = 1;
@@ -628,275 +647,249 @@ void send_NACK(char *sensor_key) {
 }
 
 void format_LoRa_Data_buffer() {
-	total_LoRa_Data_registred = 0;
 	DEBUG_PRINT("Buffer de data formatado.\r\n");
 }
 
-void buffer_add_sample(LoRa_Data new_sample) {
-	if (total_LoRa_Data_registred >= LORA_DATA_BUFFER_SIZE) {
-		DEBUG_PRINT("ERRO: Buffer de vibração cheio!\r\n");
-		return;
-	}
+// Funções removidas
 
-	LoRa_Data_transient_buffer[total_LoRa_Data_registred] = new_sample;
 
-	total_LoRa_Data_registred++;
+/* Durable handoff: ACK is sent only after record + journal were verified. */
+#if !BRASENS_NETWORK_ENABLED
+static struct { uint8_t key[6], tag; } gatewaySessions[8];
+static uint8_t gatewaySessionNext;
+static CaptureV2Identity gatewaySessionsV2[8];
+static uint8_t gatewaySessionV2Next;
+static int Gateway_KnowsAcquisition(const uint8_t *packet) {
+    if(packet[1]==2) {
+        CaptureV2Identity id;CaptureV2_ReadIdentity(packet,16,&id);
+        for(unsigned i=0;i<8;++i) if(id.session==gatewaySessionsV2[i].session&&id.sequence==gatewaySessionsV2[i].sequence&&!memcmp(id.key,gatewaySessionsV2[i].key,6)) return 1;
+        return 0;
+    }
+    for (unsigned i = 0; i < 8; ++i)
+        if (gatewaySessions[i].tag == packet[7] && !memcmp(gatewaySessions[i].key, packet + 1, 6)) return 1;
+    return 0;
 }
-
-void buffer_remove_sample(LoRa_Data *sample_out) {
-	if (total_LoRa_Data_registred == 0) {
-		return;
-	}
-
-	*sample_out = LoRa_Data_transient_buffer[0];
-
-	total_LoRa_Data_registred--;
-
-	if (total_LoRa_Data_registred > 0) {
-		memmove((void*) &LoRa_Data_transient_buffer[0],
-				(void*) &LoRa_Data_transient_buffer[1],
-				total_LoRa_Data_registred * sizeof(LoRa_Data));
-	}
+static void Gateway_RememberAcquisition(const uint8_t *packet) {
+    if(packet[1]==2) {
+        CaptureV2Identity id;CaptureV2_ReadIdentity(packet,16,&id);unsigned slot=gatewaySessionV2Next;
+        for(unsigned i=0;i<8;++i) if(!gatewaySessionsV2[i].session||!memcmp(id.key,gatewaySessionsV2[i].key,6)) { slot=i;break; }
+        gatewaySessionsV2[slot]=id;gatewaySessionV2Next=(slot+1)%8;return;
+    }
+    unsigned slot = gatewaySessionNext;
+    for (unsigned i = 0; i < 8; ++i) {
+        if (!gatewaySessions[i].tag || !memcmp(gatewaySessions[i].key, packet + 1, 6)) { slot = i; break; }
+    }
+    memcpy(gatewaySessions[slot].key, packet + 1, 6);
+    gatewaySessions[slot].tag = packet[7]; gatewaySessionNext = (slot + 1) % 8;
 }
-
-uint8_t check_range_value(int value) {
-	if (value > SAMPLES || value < 0)
-		return 0;
-	return 1;
+static void Gateway_ForgetAcquisition(const uint8_t *packet) {
+    CaptureV2Identity id;CaptureV2_ReadIdentity(packet,16,&id);
+    for(unsigned i=0;i<8;++i) if(id.session==gatewaySessionsV2[i].session&&id.sequence==gatewaySessionsV2[i].sequence&&!memcmp(id.key,gatewaySessionsV2[i].key,6)) memset(&gatewaySessionsV2[i],0,sizeof(id));
 }
-
-void processing_data_in_FRAM(LoRa_Data lora_data) {
-	if (lora_data.type == 'P') {
-		Transmission_VibrationPackage receivedPackage;
-		memcpy(&receivedPackage, lora_data.rxBuffer,
-				sizeof(Transmission_VibrationPackage));
-
-		char buffer[50];
-		snprintf(buffer, sizeof(buffer), "Start: %d End: %d \r\n",
-				receivedPackage.start, receivedPackage.end);
-		DEBUG_PRINT(buffer);
-
-		if (check_range_value(receivedPackage.start) == 1
-				&& check_range_value(receivedPackage.end) == 1) {
-			if (FRAM_WriteStruct(&hi2c1, &metadata, metadata.nextFreeAddress,
-					&receivedPackage, sizeof(Transmission_VibrationPackage))
-					== HAL_OK) {
-				DEBUG_PRINT("\r\n");
-				DEBUG_PRINT("VP Saved in FRAM\r\n");
-				BEHAVIOR_ADD_Item_To_DataIndices('P');
-			}
-		} else {
-			DEBUG_PRINT("\r\n");
-			DEBUG_PRINT("Error in VP\r\n");
-		}
-	} else {
-		Transmission_Data receivedData;
-		memcpy(&receivedData, lora_data.rxBuffer, sizeof(Transmission_Data));
-		if (FRAM_WriteStruct(&hi2c1, &metadata, metadata.nextFreeAddress,
-				&receivedData, sizeof(Transmission_Data)) == HAL_OK) {
-			DEBUG_PRINT("Data Saved in FRAM\r\n");
-			BEHAVIOR_ADD_Item_To_DataIndices('D');
-		}
-	}
+static void Gateway_SendReplay(const uint8_t *packet,uint16_t length) {
+    uint8_t reply[8];DeliveryFrame_Receipt(reply,packet,length,'R');
+    HAL_IWDG_Refresh(&hiwdg);uint8_t sent=LoRa_transmit(&myLoRa,reply,sizeof(reply),200);LoRa_startReceiving(&myLoRa);
+    DEBUG_PRINT(sent ? "LoRa replay requested: acquisition start missing, resend from sample 0\r\n" : "LoRa replay request timeout; no ACK\r\n");
 }
-
-uint8_t nextScript = 0;
-uint16_t resetCounter = 0;
-void loop() {
-	//char *vibrationJSON = generateTransmissionVibrationPackageJSON(
-	//		&vibrationPackage);
-	//GSM_Send_HTTP_POST(vibrationJSON);
-
-	//READ_MSP_Serial_Commands();
-
-	HAL_IWDG_Refresh(&hiwdg);
-
-	if (led_is_on == 1) {
-		if (HAL_GetTick() - led_on_timestamp >= LED_BLINK_DURATION_MS) {
-			HAL_GPIO_WritePin(DEBUG_LED_GPIO_Port, DEBUG_LED_Pin,
-					GPIO_PIN_RESET);
-			led_is_on = 0;
-		}
-	}
-
-	while (lora_ring_tail != lora_ring_head) {
-			LoRa_Data lora_data;
-			memcpy(&lora_data, (const void*) &lora_ring[lora_ring_tail], sizeof(LoRa_Data));
-			lora_ring_tail = (uint8_t) ((lora_ring_tail + 1) % LORA_RING_SIZE);
-
-			BlinkLed();
-			processing_data_in_FRAM(lora_data); /* versao do PATCH M3 (le de lora_data.rxBuffer) */
-		}
-
-	if (total_LoRa_Data_registred > 0) {
-			LoRa_Data lora_data;
-			buffer_remove_sample(&lora_data);
-			processing_data_in_FRAM(lora_data);
-		}
-
-	//GSM Chip Mainboard
-	if (HAL_GetTick() - last_send_attempt_timestamp
-			>= SEND_ATTEMPT_INTERVAL_MS) {
-
-		last_send_attempt_timestamp = HAL_GetTick();
-
-		if (dataIndicesSize > 0 && gsmStatus == FREE) {
-			nextScript = 0;
-			resetCounter = 0;
-			reorganizeStartAddress = BEHAVIOR_Send_Next_Struct_In_FRAM(
-					BEHAVIOR_GET_Next_Send_Item());
-			if (nextScript) {
-				BEHAVIOR_REMOVE_First_Item_From_DataIndices();
-				BEHAVIOR_Reorganize_FRAM();
-			}
-		} else {
-			if (resetCounter >= 400) {
-				//NVIC_SystemReset();
-			}
-			//resetCounter++;
-		}
-	}
+static int processing_data_in_FRAM(const LoRa_Data *received) {
+    uint16_t length = DeliveryFrame_Length(received->rxBuffer,sizeof(received->rxBuffer));
+    uint32_t previousCount = gatewayQueue.state.count;
+    if (gatewayQueue.ready && DeliveryFrame_Valid(received->rxBuffer, length) && received->type!='S' && received->type!='M' && !Gateway_KnowsAcquisition(received->rxBuffer)) {
+        uint16_t start = 0;
+        if (received->type == 'V') memcpy(&start, received->rxBuffer + (received->rxBuffer[1]==2 ? 18 : 8), sizeof(start));
+        if (received->type != 'V' || start != 0) {
+            Gateway_SendReplay(received->rxBuffer,length);
+            return 0;
+        }
+    }
+    if (!FramQueue_Push(&gatewayQueue, &hi2c1, received->rxBuffer, length)) {
+        DEBUG_PRINT("LoRa packet retained by sensor: invalid, full queue or FRAM error\r\n");
+        return 0;
+    }
+    if(received->type!='S'&&received->type!='M') Gateway_RememberAcquisition(received->rxBuffer);
+    SENDING_ACK(received->rxBuffer, length);
+    char message[112];
+    snprintf(message, sizeof(message), "FRAM %s: type=%c key=%.5s tag=%u, %lu queued\r\n",
+        gatewayQueue.state.count == previousCount ? "duplicate confirmed" : "saved and verified",
+        received->type, (const char *)received->rxBuffer + (received->rxBuffer[1]==2 ? 2 : 1), received->rxBuffer[7],
+        (unsigned long)gatewayQueue.state.count);
+    DEBUG_PRINT(message);
+    return 1;
 }
-
-/* HANDLE BEHAVIOR */
-
-void BEHAVIOR_Initialize_DataIndices(uint16_t size) {
-	dataIndicesSize = (size <= MAX_DATA_INDICES) ? size : MAX_DATA_INDICES;
-	memset(dataIndices, 0, dataIndicesSize);
+#endif
+static int Gateway_NetworkSend(const uint8_t *frame,uint16_t length,void *context) {
+    (void)context;HAL_IWDG_Refresh(&hiwdg);
+    int sent=LoRa_transmit(&myLoRa,(uint8_t *)frame,(uint8_t)length,500);
+    LoRa_startReceiving(&myLoRa);return sent;
 }
-
-char BEHAVIOR_GET_Next_Send_Item() {
-	if (dataIndicesSize > 0) {
-		return dataIndices[0];
-	}
-	return '\0';
+void Process_LoRa_Ring(void) {
+    if(!started)return;
+    if(!lora_irq_pending) {
+#if BRASENS_NETWORK_ENABLED
+        NetworkGateway_Poll(&gatewayNetwork,&gatewayQueue,HAL_GetTick(),Gateway_NetworkSend,NULL);
+#endif
+        return;
+    }
+    lora_irq_pending = 0;
+    LoRa_Data received = {0};
+    uint8_t size = LoRa_receive(&myLoRa, received.rxBuffer, sizeof(received.rxBuffer));
+    received.type = received.rxBuffer[0];
+    if (!size) return;
+    char message[64];
+    snprintf(message, sizeof(message), "LoRa RX: type=0x%02X bytes=%u\r\n", received.type, size);
+    DEBUG_PRINT(message);
+#if BRASENS_NETWORK_ENABLED
+    /* Unaddressed legacy radio frames cannot safely be ACKed by several boards.
+       Already durable legacy records can still drain through the uploader. */
+    if(NetworkGateway_Handle(&gatewayNetwork,&gatewayQueue,&hi2c1,received.rxBuffer,size,
+            HAL_GetTick(),Gateway_NetworkSend,NULL)) {
+        last_lora_receive_timestamp=HAL_GetTick();BlinkLed();
+    }
+#else
+    if (!DeliveryFrame_Valid(received.rxBuffer,size)) {
+        DEBUG_PRINT("LoRa rejected: unexpected type or length, no ACK\r\n");
+        return;
+    }
+    last_lora_receive_timestamp = HAL_GetTick();
+    HAL_IWDG_Refresh(&hiwdg);
+    BlinkLed();
+    processing_data_in_FRAM(&received);
+#endif
 }
-
-void BEHAVIOR_ADD_Item_To_DataIndices(char item) {
-	if (dataIndicesSize < MAX_DATA_INDICES) {
-		dataIndices[dataIndicesSize] = item;
-		dataIndicesSize++;
-	} else {
-		DEBUG_PRINT("Buffer overflow: cannot add more items\r\n");
-	}
+static void Gateway_ServiceDelay(uint32_t duration) {
+    uint32_t began=HAL_GetTick();
+    while((uint32_t)(HAL_GetTick()-began)<duration){HAL_IWDG_Refresh(&hiwdg);Process_LoRa_Ring();}
 }
-
-void BEHAVIOR_REMOVE_First_Item_From_DataIndices() {
-	if (dataIndicesSize > 0) {
-		memmove(dataIndices, dataIndices + 1,
-				(dataIndicesSize - 1) * sizeof(char));
-		dataIndicesSize--;
-	}
+void loop(void) {
+    HAL_IWDG_Refresh(&hiwdg);
+    if (led_is_on && HAL_GetTick() - led_on_timestamp >= LED_BLINK_DURATION_MS) {
+        HAL_GPIO_WritePin(DEBUG_LED_GPIO_Port, DEBUG_LED_Pin, GPIO_PIN_RESET);
+        led_is_on = 0;
+    }
+    Process_LoRa_Ring();
+    /* The foreground loop serializes HTTP commands. RX describes received UART
+       data, not modem ownership; unsolicited responses must not stall delivery. */
+    if (gatewayQueue.ready && gatewayQueue.state.count &&
+        HAL_GetTick() - last_send_attempt_timestamp >= uploadRetryDelayMs) {
+        uploadRetryDelayMs = Gateway_UploadNext() ? 100 : 5000;
+        last_send_attempt_timestamp = HAL_GetTick();
+    }
+    if (gatewayQueue.ready && MainboardHealth_Due(HAL_GetTick(),lastHealthProofTick,
+            lastHeartbeatAttemptTick,mainboardHasProof,heartbeatAttempted,gatewayQueue.state.count))
+        Gateway_SendHeartbeat();
 }
-
-char jsonDataBuffer[220];
-char jsonVPBuffer[180];
-uint16_t BEHAVIOR_Send_Next_Struct_In_FRAM(char next) {
-	uint16_t address = 0;
-
-	if (next == 'D') {
-		DEBUG_PRINT("Data\r\n");
-		Transmission_Data data = defaultTransmissionData();
-		if (FRAM_ReadStruct(&hi2c1, 0, &data, sizeof(Transmission_Data))
-				== HAL_OK) {
-			address = sizeof(Transmission_Data);
-
-			cJSON *data_json = transmission_data_to_json(&data);
-
-			if (cJSON_PrintPreallocated(data_json, jsonDataBuffer, 220, 0)) {
-				GSM_Send_HTTP_POST(jsonDataBuffer);
-			} else {
-				DEBUG_PRINT("JSON Buffer Overflow\r\n");
-			}
-
-			cJSON_Delete(data_json);
-			nextScript = 1;
-		} else {
-			DEBUG_PRINT("MEM EXCEPTION D\r\n");
-		}
-	} else if (next == 'P') {
-		DEBUG_PRINT("Vp\r\n");
-		Transmission_VibrationPackage vibrationPackage =
-				defaultTransmissionVibrationPackage();
-		if (FRAM_ReadStruct(&hi2c1, 0, &vibrationPackage,
-				sizeof(Transmission_VibrationPackage)) == HAL_OK) {
-			DEBUG_PRINT("Vp Read\r\n");
-			address = sizeof(Transmission_VibrationPackage);
-
-			cJSON *vib_data_json = transmission_vibrationpackage_to_json(
-					&vibrationPackage);
-
-			if (cJSON_PrintPreallocated(vib_data_json, jsonVPBuffer, 180, 0)) {
-				GSM_Send_HTTP_POST(jsonVPBuffer);
-			} else {
-				DEBUG_PRINT("JSON Buffer Overflow\r\n");
-			}
-
-			cJSON_Delete(vib_data_json);
-			nextScript = 1;
-		} else {
-			DEBUG_PRINT("MEM EXCEPTION VP\r\n");
-		}
-	} else {
-		DEBUG_PRINT("CHAR_NOT_FOUND_EXCEPTION\r\n");
-		CHAR_NOT_FOUND_EXCEPTION();
-	}
-
-	return address;
+/* Keep the frame outside the stack while AT waits service incoming LoRa. */
+static FramQueueRecord uploadRecord;
+static uint8_t uploadNetworkContext[NETWORK_HEADER_SIZE];
+static char jsonVPBuffer[1700];
+static void Gateway_Identity(void) {
+    if(!mainboardKey[0]) {
+        uint8_t uid[12];Network_Uid(uid,HAL_GetUIDw0(),HAL_GetUIDw1(),HAL_GetUIDw2());
+        Network_CompactUid(mainboardKey,uid);
+    }
 }
-
-uint16_t BEHAVIOR_Calculate_FRAM_Address() {
-	uint16_t nextAddress = 0;
-
-	for (int i = 0; i < dataIndicesSize; i++) {
-		if (dataIndices[i] == 'D') {
-			nextAddress += sizeof(Transmission_Data);
-		} else if (dataIndices[i] == 'P') {
-			nextAddress += sizeof(Transmission_VibrationPackage);
-		} else {
-			CHAR_NOT_FOUND_EXCEPTION();
-		}
-	}
-
-	return nextAddress;
+static void Gateway_RecordHealthProof(uint16_t status) {
+    if(status==200 || status==201 || status==406) {
+        lastHealthProofTick=HAL_GetTick();mainboardHasProof=1;
+    }
 }
-
-void BEHAVIOR_Reorganize_FRAM() {
-	uint16_t nextAddress = reorganizeStartAddress;
-	uint16_t oldAddress = 0;
-
-	if (dataIndicesSize > 0) {
-		for (int i = 0; i < dataIndicesSize; i++) {
-			if (dataIndices[i] == 'D') {
-				Transmission_Data data;
-				FRAM_ReadStruct(&hi2c1, nextAddress, &data,
-						sizeof(Transmission_Data));
-				FRAM_WriteStruct(&hi2c1, &metadata, oldAddress, &data,
-						sizeof(Transmission_Data));
-
-				nextAddress += sizeof(Transmission_Data);
-				oldAddress += sizeof(Transmission_Data);
-			} else if (dataIndices[i] == 'P') {
-				Transmission_VibrationPackage vibrationPackage;
-				FRAM_ReadStruct(&hi2c1, nextAddress, &vibrationPackage,
-						sizeof(Transmission_VibrationPackage));
-				FRAM_WriteStruct(&hi2c1, &metadata, oldAddress,
-						&vibrationPackage,
-						sizeof(Transmission_VibrationPackage));
-
-				nextAddress += sizeof(Transmission_VibrationPackage);
-				oldAddress += sizeof(Transmission_VibrationPackage);
-			} else {
-				CHAR_NOT_FOUND_EXCEPTION();
-			}
-		}
-	} else
-		FRAM_Format(&hi2c1, &metadata);
+static int Gateway_SendHeartbeat(void) {
+    Gateway_Identity();
+    heartbeatAttempted=1;lastHeartbeatAttemptTick=HAL_GetTick();
+    // Static buffer is shared safely: HTTP commands run only in the foreground.
+    int length=snprintf(jsonVPBuffer,sizeof(jsonVPBuffer),"{\"type\":\"H\",\"mainboardKey\":\"%s\"}",mainboardKey);
+    if(length<=0 || (size_t)length>=sizeof(jsonVPBuffer)) return 0;
+    gatewayServerReplyLength=0;
+    uint16_t status=GSM_Send_HTTP_POST(jsonVPBuffer);
+    // H returns 200, so it can never be interpreted as an S/D commit receipt.
+    if(status==200) {Gateway_RecordHealthProof(status);return 1;}
+    return 0;
 }
-
-void CHAR_NOT_FOUND_EXCEPTION() {
-	DEBUG_PRINT("Char not found\r\n");
-	BEHAVIOR_REMOVE_First_Item_From_DataIndices();
+static int Gateway_UploadNext(void) {
+    if (!FramQueue_Peek(&gatewayQueue, &hi2c1, &uploadRecord)) {
+        DEBUG_PRINT("FRAM head failed CRC/read validation; retained for diagnosis\r\n");
+        return 0;
+    }
+    uint8_t addressed=uploadRecord.bytes[0]==NETWORK_MAGIC;
+    uint8_t joined=addressed && uploadRecord.bytes[2]==NETWORK_JOIN;
+    uint32_t records=1;uint16_t length=0;
+    if(addressed) {
+        uint8_t ownUid[12];Network_Uid(ownUid,HAL_GetUIDw0(),HAL_GetUIDw1(),HAL_GetUIDw2());
+        if(memcmp(uploadRecord.bytes+6,ownUid,12))return 0;
+        memcpy(uploadNetworkContext,uploadRecord.bytes,NETWORK_HEADER_SIZE);
+        if(joined) {
+            if(!NetworkHttp_Join(uploadRecord.bytes,FramQueue_FrameLength(uploadRecord.bytes,sizeof(uploadRecord.bytes)),jsonVPBuffer,sizeof(jsonVPBuffer)))return 0;
+        } else {
+            uint16_t firstLength=FramQueue_FrameLength(uploadRecord.bytes,sizeof(uploadRecord.bytes));
+            if(uploadRecord.bytes[4]==2) {
+                FramQueueRecord second;
+                if(!FramQueue_PeekAt(&gatewayQueue,&hi2c1,1,&second))return 0;
+                memcpy(uploadNetworkContext,second.bytes,NETWORK_HEADER_SIZE);
+                length=Network_Assemble(uploadRecord.bytes,firstLength,second.bytes,
+                    FramQueue_FrameLength(second.bytes,sizeof(second.bytes)),uploadRecord.bytes);records=2;
+            } else length=Network_Assemble(uploadRecord.bytes,firstLength,NULL,0,uploadRecord.bytes);
+            if(!length)return 0;
+        }
+    } else length=DeliveryFrame_Length(uploadRecord.bytes,sizeof(uploadRecord.bytes));
+    uint8_t v2=!joined && uploadRecord.bytes[1]==2;
+    if (!joined && !(v2 ? CaptureV2_Json(uploadRecord.bytes,length,jsonVPBuffer,sizeof(jsonVPBuffer)) : Delivery_Json(uploadRecord.bytes,length,jsonVPBuffer,sizeof(jsonVPBuffer)))) {
+        DEBUG_PRINT("JSON rejected or too large; queue retained\r\n");
+        return 0;
+    }
+    Gateway_Identity();
+    if(!joined && !MainboardHealth_Envelope(jsonVPBuffer,sizeof(jsonVPBuffer),mainboardKey)) return 0;
+    if(addressed && !joined && !NetworkHttp_Metadata(jsonVPBuffer,sizeof(jsonVPBuffer),uploadNetworkContext))return 0;
+    char message[96];
+    snprintf(message, sizeof(message), "HTTP POST: type=%c key=%.5s, %lu queued\r\n",
+        joined?'G':uploadRecord.bytes[0], (const char *)uploadRecord.bytes + (joined?40:(v2 ? 2 : 1)), (unsigned long)gatewayQueue.state.count);
+    DEBUG_PRINT(message);
+    gatewayServerReplyLength=0;
+    uint16_t status = GSM_Send_HTTP_POST(jsonVPBuffer);
+    Gateway_RecordHealthProof(status);
+    if(v2 && uploadRecord.bytes[0]=='D' && status==406) {
+        /* This head is recoverable by full replay. Retain custody at the sensor,
+           release the incomplete summary so replay packets can drain. */
+        if(!FramQueue_ReplayHead(&gatewayQueue,&hi2c1)) return 0;
+        if(addressed) {
+#if BRASENS_NETWORK_ENABLED
+            NetworkGateway_Forget(&gatewayNetwork,uploadNetworkContext,uploadRecord.bytes);
+#endif
+            uint8_t ack[8],reply[52];DeliveryFrame_Receipt(ack,uploadRecord.bytes,length,'R');
+            uint16_t bytes=Network_Reply(reply,sizeof(reply),uploadNetworkContext,NETWORK_RECEIPT,ack,8);
+            Gateway_NetworkSend(reply,bytes,NULL);
+        }
+#if !BRASENS_NETWORK_ENABLED
+        else {Gateway_ForgetAcquisition(uploadRecord.bytes);Gateway_SendReplay(uploadRecord.bytes,length);}
+#endif
+        DEBUG_PRINT("HTTP 406: capture incomplete; sensor replay required, no remote commit\r\n");return 1;
+    }
+    if(v2 && (uploadRecord.bytes[0]=='S'||uploadRecord.bytes[0]=='D'||uploadRecord.bytes[0]=='M') &&
+       (status!=201 || gatewayServerReplyLength!=(uploadRecord.bytes[0]=='S' ? 20 : 24))) {
+        DEBUG_PRINT("HTTP v2 receipt missing or invalid: packet retained, no P/C/K\r\n");return 0;
+    }
+    if(joined && status!=200)return 0;
+    if (Delivery_HttpCommitted(status)) {
+        if (FramQueue_RemoveMany(&gatewayQueue, &hi2c1, records, !(v2 && uploadRecord.bytes[0]!='V'))) {
+            if(gatewayServerReplyLength) {
+                if(addressed) {
+                    uint8_t reply[68];uint16_t bytes=Network_Reply(reply,sizeof(reply),uploadNetworkContext,
+                        NETWORK_RECEIPT,gatewayServerReply,(uint8_t)gatewayServerReplyLength);
+                    Gateway_NetworkSend(reply,bytes,NULL);
+                }
+#if !BRASENS_NETWORK_ENABLED
+                else Gateway_NetworkSend(gatewayServerReply,gatewayServerReplyLength,NULL);
+#endif
+            }
+            snprintf(message, sizeof(message), "HTTP %u: confirmed, %lu packets remain in FRAM\r\n", status, (unsigned long)gatewayQueue.state.count);
+            DEBUG_PRINT(message);
+            return 1;
+        }
+        DEBUG_PRINT("HTTP committed but queue journal failed; restart to recover\r\n");
+    } else {
+        snprintf(message, sizeof(message), "HTTP %u: packet remains in FRAM (%lu queued)\r\n", status, (unsigned long)gatewayQueue.state.count);
+        DEBUG_PRINT(message);
+    }
+    return 0;
 }
 
 //Mainboard Serial Protocol
@@ -918,42 +911,8 @@ void resetMSPBuffers() {
 	memset(MSP_RX_Buffer, 0, sizeof(MSP_RX_Buffer));
 }
 
-void READ_MSP_Serial_Commands() {
-	if (mspStatus == FREE_STATUS)
-		resetMSPBuffers();
-
-	HAL_UART_Receive_IT(&huart1, &MSP_RX_Stream_Data, 1);
-
-	if (mspStatus == RECEIVING) {
-		uint32_t previousTick = HAL_GetTick();
-		while (previousTick + MSP_TIMEOUT > HAL_GetTick()) {
-
-			if (HAL_GetTick() - last_read_serial_timestamp
-					>= READ_SERIAL_INTERVAL_MS) {
-				last_read_serial_timestamp = HAL_GetTick();
-
-				if (strstr((char*) MSP_RX_Buffer, "OK")) {
-
-					BEHAVIOR_REMOVE_First_Item_From_DataIndices();
-					BEHAVIOR_Reorganize_FRAM();
-
-					if (dataIndicesSize > 0)
-						sendReady();
-					break;
-				} else if (strstr((char*) MSP_RX_Buffer, "NX")) {
-					reorganizeStartAddress = BEHAVIOR_Send_Next_Struct_In_FRAM(
-							BEHAVIOR_GET_Next_Send_Item());
-					break;
-				} else if (strstr((char*) MSP_RX_Buffer, "RD")) {
-					sendReady();
-					break;
-				}
-
-			}
-		}
-		mspStatus = FREE_STATUS;
-	}
-}
+/* The inactive legacy UART protocol cannot dequeue durable HTTP records. */
+void READ_MSP_Serial_Commands(void) { }
 
 void sendReady() {
 	char *cmd = "RD";
@@ -1013,15 +972,16 @@ cJSON* transmission_vibrationpackage_to_json(
 	cJSON *json = cJSON_CreateObject();
 
 	if (json != NULL) {
-		cJSON_AddStringToObject(json, "type", "P");
+		cJSON_AddStringToObject(json, "type", "V");
 		cJSON_AddStringToObject(json, "key", data->key);
-		cJSON_AddNumberToObject(json, "axis", data->axis);
 
 		cJSON *dataPackage = cJSON_CreateArray();
 		for (int i = 0; i < TRANSMISSION_DATA_PACKAGE; i++) {
-			cJSON_AddItemToArray(dataPackage,
-					cJSON_CreateString(
-							float_to_two_char_string(data->dataPackage[i])));
+			cJSON *vib_obj = cJSON_CreateObject();
+			cJSON_AddNumberToObject(vib_obj, "x", data->dataPackage[i].x);
+			cJSON_AddNumberToObject(vib_obj, "y", data->dataPackage[i].y);
+			cJSON_AddNumberToObject(vib_obj, "z", data->dataPackage[i].z);
+			cJSON_AddItemToArray(dataPackage, vib_obj);
 		}
 		cJSON_AddItemToObject(json, "dataPackage", dataPackage);
 
@@ -1033,13 +993,14 @@ cJSON* transmission_vibrationpackage_to_json(
 }
 
 char* generateTransmissionDataJSON(Transmission_Data *data) {
-	char *json = (char*) malloc(256 * sizeof(char));
+	char *json = (char*) malloc(384 * sizeof(char));
 
-	snprintf(json, 256,
-			"{\"type\":\"%s\",\"key\":\"%s\",\"rmsAccel\":[%.3f,%.3f,%.3f],\"rmsVel\":[%.3f,%.3f,%.3f],\"temperature\":%.3f,\"battery\":%.3f}",
+	snprintf(json, 384,
+			"{\"type\":\"%c\",\"key\":\"%s\",\"rmsAccel\":[%.3f,%.3f,%.3f],\"rmsVel\":[%.3f,%.3f,%.3f],\"temperature\":%.3f,\"battery\":%.3f,\"sampleRate\":%d,\"totalSamples\":%d,\"sensitivity\":%.1f}",
 			data->type, data->key, data->rms_accel[0], data->rms_accel[1],
 			data->rms_accel[2], data->rms_vel[0], data->rms_vel[1],
-			data->rms_vel[2], data->temperature, data->battery);
+			data->rms_vel[2], data->temperature, data->battery,
+			data->sample_rate, data->total_samples, data->sensitivity);
 
 	return json;
 }
@@ -1067,8 +1028,10 @@ void HAL_UART_TxCpltCallback(UART_HandleTypeDef *huart) {
 }
 
 void GSM_RX_Callback() {
-	if (GSM_Stream_Index < (int) sizeof(GSM_RX_Buffer) - 1)
-		GSM_RX_Buffer[GSM_Stream_Index++] = GSM_RX_Stream_Data;
+    if (GSM_Stream_Index < (int)sizeof(GSM_RX_Buffer) - 1) {
+        GSM_RX_Buffer[GSM_Stream_Index++] = GSM_RX_Stream_Data;
+        GSM_RX_Buffer[GSM_Stream_Index] = 0;
+    } else gsmRxOverflow=1;
 	lastRxTick = HAL_GetTick();
 	gsmStatus = RX;
 	HAL_UART_Receive_IT(&huart2, &GSM_RX_Stream_Data, 1);
@@ -1081,109 +1044,45 @@ void GSM_TX_Callback() {
 	}
 }
 
-void resetBuffers() {
-	GSM_RX_Stream_Data = 0;
-	GSM_Stream_Index = 0;
-	memset(GSM_RX_Buffer, 0, sizeof(GSM_RX_Buffer));
+void resetBuffers(void) {
+    uint32_t mask = __get_PRIMASK();
+    __disable_irq();
+    GSM_Stream_Index = 0;
+    GSM_RX_Buffer[0] = 0;
+    gsmRxOverflow=0;
+    __set_PRIMASK(mask);
 }
-
 uint8_t sendAT(char command[], char answer[]) {
-	uint8_t ATisOK = 0;
-	sendTick = HAL_GetTick();
-
-	resetBuffers();
-
-	HAL_UART_Receive_IT(&huart2, &GSM_RX_Stream_Data, 1);
-
-	uint8_t commandBuffer[200] = { 0 };
-	memcpy(commandBuffer, (uint8_t*) command, strlen(command) + 1);
-
-	DEBUG_PRINT("Sending AT Command: \r\n");
-	DEBUG_PRINT(command);
-
-	uint32_t previousTick = HAL_GetTick();
-	while (!ATisOK && previousTick + GSM_TIMEOUT > HAL_GetTick()) {
-		HAL_IWDG_Refresh(&hiwdg);
-
-		if (HAL_GetTick() - last_send_at_timestamp >= SEND_AT_INTERVAL_MS) {
-			last_send_at_timestamp = HAL_GetTick();
-
-			if (gsmStatus == FREE) {
-				HAL_UART_Transmit_IT(&huart2, commandBuffer,
-						sizeof(commandBuffer));
-			}
-
-			if (gsmStatus >= WAITING) {
-				if (gsmStatus == RX) {
-					if (strstr((char*) GSM_RX_Buffer, answer)) {
-						ATisOK = 1;
-					}
-				}
-			}
-
-		}
-		//HAL_Delay(50);
-	}
-
-	gsmStatus = FREE;
-
-	if (!ATisOK) {
-		DEBUG_PRINT((char*) GSM_RX_Buffer);
-		DEBUG_PRINT("CMD Timeout...\r\n");
-	}
-	return ATisOK;
+    return sendATWithTimeOut(command, answer, GSM_TIMEOUT);
 }
-
 uint8_t sendATWithTimeOut(char command[], char answer[], uint32_t timeout_ms) {
-	uint8_t ATisOK = 0;
-	sendTick = HAL_GetTick();
-
-	resetBuffers();
-
-	HAL_UART_Receive_IT(&huart2, &GSM_RX_Stream_Data, 1);
-
-	uint8_t commandBuffer[200] = { 0 };
-	memcpy(commandBuffer, (uint8_t*) command, strlen(command) + 1);
-
-	DEBUG_PRINT("Sending AT Command: \r\n");
-	DEBUG_PRINT(command);
-
-	uint32_t previousTick = HAL_GetTick();
-	while (!ATisOK && previousTick + timeout_ms > HAL_GetTick()) {
-		HAL_IWDG_Refresh(&hiwdg);
-
-		if (HAL_GetTick() - last_send_at_timestamp >= SEND_AT_INTERVAL_MS) {
-			last_send_at_timestamp = HAL_GetTick();
-
-			if (gsmStatus == FREE) {
-				HAL_UART_Transmit_IT(&huart2, commandBuffer,
-						sizeof(commandBuffer));
-			}
-
-			if (gsmStatus >= WAITING) {
-				if (gsmStatus == RX) {
-					if (strstr((char*) GSM_RX_Buffer, answer) != NULL) {
-						ATisOK = 1;
-						break;
-					}
-					if (strstr((char*) GSM_RX_Buffer, "ERROR") != NULL) {
-						ATisOK = 0;
-						break;
-					}
-				}
-			}
-
-		}
-		//HAL_Delay(50);
-	}
-
-	gsmStatus = FREE;
-
-	if (!ATisOK) {
-		DEBUG_PRINT((char*) GSM_RX_Buffer);
-		DEBUG_PRINT("CMD Timeout...\r\n");
-	}
-	return ATisOK;
+    resetBuffers();
+    gsmStatus = WAITING;
+    HAL_UART_Receive_IT(&huart2, &GSM_RX_Stream_Data, 1);
+    /* Issue once. Unsolicited modem input must not prevent transmission. */
+    size_t length = strlen(command), sent = 0;
+    while (sent < length) {
+        uint16_t n = length - sent > 64 ? 64 : (uint16_t)(length - sent);
+        HAL_IWDG_Refresh(&hiwdg);
+        if (HAL_UART_Transmit(&huart2, (uint8_t *)command + sent, n, 200) != HAL_OK) {
+            gsmStatus = FREE; return 0;
+        }
+        sent += n;
+    }
+    uint8_t matched = 0;
+    uint32_t began = HAL_GetTick();
+    while (HAL_GetTick() - began < timeout_ms) {
+        HAL_IWDG_Refresh(&hiwdg);
+        Process_LoRa_Ring();
+        if (strstr((char *)GSM_RX_Buffer, answer)) { matched = 1; break; }
+        if (strstr((char *)GSM_RX_Buffer, "ERROR")) break;
+        if (huart2.RxState == HAL_UART_STATE_READY) {
+            __HAL_UART_CLEAR_OREFLAG(&huart2);
+            HAL_UART_Receive_IT(&huart2, &GSM_RX_Stream_Data, 1);
+        }
+    }
+    gsmStatus = FREE;
+    return matched;
 }
 
 void directTransmit(char *cmd) {
@@ -1417,7 +1316,7 @@ uint8_t GSM_Modem_HTTP_Post(char *host, uint16_t port, char *path,
 // Função para enviar dados via modem
 uint8_t GSM_HTTP_Send(char *buff) {
 	char command[200];
-	sprintf(command, "AT+HTTPDATA=%d,1000\r\n", strlen(buff));
+	sprintf(command, "AT+HTTPDATA=%d,5000\r\n", strlen(buff));
 
 	DEBUG_PRINT(command);
 
@@ -1463,171 +1362,60 @@ char* GSM_Send_HTTP_GET() {
 
 	return read;
 }
-/*
-char* GSM_Send_HTTP_POST(char *json) {
-	uint8_t httpINITisOK = 0;
-
-    sendAT("AT\r\n", "OK");
-    sendAT("ATI\r\n", "OK");
-    sendAT("AT+CSQ\r\n", "OK");
-    sendAT("AT+CPSI?\r\n", "OK");
-
-    if (!sendATWithTimeOut("AT+CGATT?\r\n", "+CGATT: 1", 5000)) {
-        DEBUG_PRINT("Not attached to PS domain!\r\n");
+uint16_t GSM_Send_HTTP_POST(char *json) {
+    uint16_t status = 0;
+    char command[64];
+    /* Close a previous interrupted HTTP session; ERROR here is harmless. */
+    sendATWithTimeOut("AT+HTTPTERM\r\n", "OK", 3000);
+    if (!sendATWithTimeOut("AT+HTTPINIT\r\n", "OK", 10000)) return 0;
+    if (!sendATWithTimeOut("AT+HTTPPARA=\"URL\",\"http://ec2-35-88-115-76.us-west-2.compute.amazonaws.com:8080/data/register\"\r\n", "OK", 5000)) goto done;
+    if (!sendATWithTimeOut("AT+HTTPPARA=\"CONTENT\",\"application/json\"\r\n", "OK", 5000)) goto done;
+    snprintf(command, sizeof(command), "AT+HTTPDATA=%u,10000\r\n", (unsigned)strlen(json));
+    if (!sendATWithTimeOut(command, "DOWNLOAD", 5000)) goto done;
+    if (!sendATWithTimeOut(json, "OK", 10000)) goto done;
+    if (!sendATWithTimeOut("AT+HTTPACTION=1\r\n", "OK", 10000)) goto done;
+    {
+        uint32_t began = HAL_GetTick();
+        while (HAL_GetTick() - began < 60000) {
+            HAL_IWDG_Refresh(&hiwdg);
+            Process_LoRa_Ring();
+            status = (uint16_t)Delivery_HttpStatus((char *)GSM_RX_Buffer);
+            if (status) break;
+        }
     }
-
-    sendAT("AT+CGDCONT=1,\"IP\",\"timbrasil.br\"\r\n", "OK");
-    sendAT("AT+CGAUTH=1,1,\"tim\",\"tim\"\r\n", "OK");
-
-    if (!sendATWithTimeOut("AT+CGACT=1,1\r\n", "OK", 60000)) {
-        DEBUG_PRINT("CGACT failed or timed out\r\n");
+    if(status==201 && uploadRecord.bytes[1]==2 && (uploadRecord.bytes[0]=='S'||uploadRecord.bytes[0]=='D'||uploadRecord.bytes[0]=='M')) {
+        /* Native A76xx returns an initial OK before HTTPREAD data. Wait for the
+           counted complete body and terminal marker, never the first OK alone. */
+        if(sendATWithTimeOut("AT+HTTPREAD=0,400\r\n","+HTTPREAD:",10000)) {
+            uint32_t began=HAL_GetTick();
+            while(HAL_GetTick()-began<10000) {
+                HAL_IWDG_Refresh(&hiwdg);Process_LoRa_Ring();const char *body;size_t bytes;
+                if(gsmRxOverflow) break;
+                if(ServerReplyV2_HttpBody((const char *)GSM_RX_Buffer,(size_t)GSM_Stream_Index,&body,&bytes)) {
+                    gatewayServerReplyLength=ServerReplyV2_Make(uploadRecord.bytes,
+                        DeliveryFrame_Length(uploadRecord.bytes,sizeof(uploadRecord.bytes)),body,bytes,gatewayServerReply,sizeof(gatewayServerReply));break;
+                }
+                if(strstr((char *)GSM_RX_Buffer,"ERROR")) break;
+            }
+        }
     }
-
-    if (sendATWithTimeOut("AT+CGPADDR=1\r\n", "+CGPADDR:", 5000)) {
-        DEBUG_PRINT("IP assigned!\r\n");
-    } else {
-        DEBUG_PRINT("No IP assigned yet.\r\n");
-    }
-
-    sendAT("AT+CMEE=2\r\n", "OK");
-
-    sendATWithTimeOut("AT+HTTPTERM\r\n", "OK", 120000);
-    sendATWithTimeOut("AT+NETOPEN?\r\n", "+NETOPEN:", 5000);
-    sendATWithTimeOut("AT+NETCLOSE\r\n", "OK", 60000);
-    sendATWithTimeOut("AT+CGATT?\r\n", "+CGATT: 1", 5000);
-    sendATWithTimeOut("AT+CGACT?\r\n", "+CGACT:", 5000);
-    sendATWithTimeOut("AT+CGPADDR=1\r\n", "+CGPADDR:", 5000);
-
-
-    if (sendATWithTimeOut("AT+HTTPINIT\r\n", "OK", 120000)) {
-        DEBUG_PRINT("HTTPINIT OK\r\n");
-    } else {
-        DEBUG_PRINT("HTTPINIT FAILED — conteúdo do buffer abaixo:\r\n");
-        DEBUG_PRINT((char*)GSM_RX_Buffer);
-    }
-
-	DEBUG_PRINT("\r\n");
-	if (httpINITisOK) {
-		DEBUG_PRINT(json);
-		// Define o URL para o POST
-		sendAT(
-				"AT+HTTPPARA=\"URL\",\"http://ec2-35-88-115-76.us-west-2.compute.amazonaws.com:8080/data/register\"\r\n",
-				"OK");
-
-		// Define o tipo de conteúdo como JSON
-		sendAT("AT+HTTPPARA=\"CONTENT\",\"application/json\"\r\n", "OK");
-
-		HAL_Delay(50);
-
-		// Envia o conteúdo JSON
-		GSM_HTTP_Send(json);
-
-		// Executa o POST HTTP
-		sendAT("AT+HTTPACTION=1\r\n", "OK");
-		DEBUG_PRINT((char*) GSM_RX_Buffer);
-
-		// Lê o cabeçalho de resposta HTTP
-		sendAT("AT+HTTPHEAD\r\n", "OK");
-		DEBUG_PRINT((char*) GSM_RX_Buffer);
-
-		// Finaliza a sessão HTTP
-		sendAT("AT+HTTPTERM\r\n", "OK");
-	}
-
-	return "";
-}
-*/
-char* GSM_Send_HTTP_POST(char *json) {
-	uint8_t httpINITisOK = 0;
-
-    sendATWithTimeOut("AT+HTTPTERM\r\n", "OK", 120000);
-    sendATWithTimeOut("AT+NETOPEN?\r\n", "+NETOPEN:", 5000);
-    sendATWithTimeOut("AT+NETCLOSE\r\n", "OK", 60000);
-    sendATWithTimeOut("AT+CGATT?\r\n", "+CGATT: 1", 5000);
-    sendATWithTimeOut("AT+CGACT?\r\n", "+CGACT:", 5000);
-    sendATWithTimeOut("AT+CGPADDR=1\r\n", "+CGPADDR:", 5000);
-
-	// Inicializa HTTP
-	if (sendAT("AT+HTTPINIT\r\n", "OK")) {
-		httpINITisOK = 1;
-		DEBUG_PRINT("HTTP Init!\r\n");
-	}
-	DEBUG_PRINT(json);
-	if (httpINITisOK) {
-		// Define o URL para o POST
-		sendAT(
-				"AT+HTTPPARA=\"URL\",\"http://ec2-35-88-115-76.us-west-2.compute.amazonaws.com:8080/data/register\"\r\n",
-				"OK");
-
-		// Define o tipo de conteúdo como JSON
-		sendAT("AT+HTTPPARA=\"CONTENT\",\"application/json\"\r\n", "OK");
-
-		HAL_Delay(50);
-
-		// Envia o conteúdo JSON
-		GSM_HTTP_Send(json);
-
-		// Executa o POST HTTP
-		sendAT("AT+HTTPACTION=1\r\n", "OK");
-		DEBUG_PRINT((char*) GSM_RX_Buffer);
-
-		// Lê o cabeçalho de resposta HTTP
-		sendAT("AT+HTTPHEAD\r\n", "OK");
-		DEBUG_PRINT((char*) GSM_RX_Buffer);
-
-		// Finaliza a sessão HTTP
-		sendAT("AT+HTTPTERM\r\n", "OK");
-	}
-
-	return "";
+done:
+    sendATWithTimeOut("AT+HTTPTERM\r\n", "OK", 3000);
+    return status;
 }
 
 /* HANDLE GSM */
-void SENDING_ACK(char *ack_key) {
-	int tryCount = 0;
-	const int MAX_TRIES = 10;
-	while (tryCount < MAX_TRIES) {
-		DEBUG_PRINT("Enviando ACK para a chave: ");
-		DEBUG_PRINT(ack_key);
-
-		uint8_t key_length = strlen(ack_key);
-
-		if (LoRa_transmit(&myLoRa, (uint8_t*) ack_key, key_length, 200) == 1) {
-			DEBUG_PRINT("... Sucesso no envio do ACK!\r\n");
-			LoRa_startReceiving(&myLoRa);
-			return;
-		} else {
-			DEBUG_PRINT("... Falha no envio do ACK!\r\n");
-			tryCount++;
-		}
-		HAL_Delay(100);
-	}
-
-	DEBUG_PRINT(
-			"Falha ao enviar o ACK após várias tentativas. Desistindo.\r\n");
-	LoRa_startReceiving(&myLoRa);
+void SENDING_ACK(const void *packet, uint16_t length) {
+    uint8_t ack[DELIVERY_ACK_SIZE];
+    DeliveryFrame_Receipt(ack, packet, length,'A');
+    HAL_IWDG_Refresh(&hiwdg);
+    uint8_t sent = LoRa_transmit(&myLoRa, ack, sizeof(ack), 200);
+    LoRa_startReceiving(&myLoRa);
+    DEBUG_PRINT(sent ? "LoRa ACK sent\r\n" : "LoRa ACK timeout: stored packet retained\r\n");
 }
 
 void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin) {
-	if (GPIO_Pin == DIO_Pin) {
-		uint8_t size = LoRa_receive(&myLoRa, rxBuffer, sizeof(rxBuffer));
-		if (started >= 1 && size > 0) {
-			char t = 0;
-			if (size == sizeof(Transmission_VibrationPackage) && rxBuffer[0] == 'P')
-				t = 'P';
-			else if (size == sizeof(Transmission_Data) && rxBuffer[0] == 'D')
-				t = 'D';
-
-			if (t != 0) {
-				uint8_t next = (uint8_t) ((lora_ring_head + 1) % LORA_RING_SIZE);
-				if (next != lora_ring_tail) { /* cheio: descarta (ARQ recupera) */
-					memcpy((void*) lora_ring[lora_ring_head].rxBuffer, rxBuffer, size);
-					lora_ring[lora_ring_head].type = t;
-					lora_ring_head = next;
-				}
-			}
-		}
-	}
+    if (GPIO_Pin == DIO_Pin) lora_irq_pending = 1;
 }
 
 void BlinkLed(void) {

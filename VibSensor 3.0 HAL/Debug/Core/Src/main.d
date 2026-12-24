@@ -26,14 +26,23 @@ Core/Src/main.o: ../Core/Src/main.c ../Core/Inc/main.h \
  ../Drivers/STM32L0xx_HAL_Driver/Inc/stm32l0xx_hal_iwdg.h \
  ../Drivers/STM32L0xx_HAL_Driver/Inc/stm32l0xx_hal_pwr.h \
  ../Drivers/STM32L0xx_HAL_Driver/Inc/stm32l0xx_hal_pwr_ex.h \
+ ../Drivers/STM32L0xx_HAL_Driver/Inc/stm32l0xx_hal_rtc.h \
+ ../Drivers/STM32L0xx_HAL_Driver/Inc/stm32l0xx_hal_rtc_ex.h \
  ../Drivers/STM32L0xx_HAL_Driver/Inc/stm32l0xx_hal_spi.h \
  ../Drivers/STM32L0xx_HAL_Driver/Inc/stm32l0xx_hal_tim.h \
  ../Drivers/STM32L0xx_HAL_Driver/Inc/stm32l0xx_hal_tim_ex.h \
  ../Drivers/STM32L0xx_HAL_Driver/Inc/stm32l0xx_hal_uart.h \
  ../Drivers/STM32L0xx_HAL_Driver/Inc/stm32l0xx_hal_uart_ex.h \
- ../Core/Inc/LoRa.h ../Core/Inc/main.h ../Core/Inc/FRAM.h \
- ../Core/Inc/MCP9808.h ../Core/Inc/MAX17048.h \
- ../Core/Inc/BrasensFirmware.h
+ ../Core/Inc/FRAM.h ../Core/Inc/MAX17048.h ../Core/Inc/MCP9808.h \
+ ../Core/Inc/BrasensFirmware.h ../Core/Inc/SensorJournal.h \
+ ../Core/Inc/DeliveryProtocol.h ../Core/Inc/BrasensFirmware.h \
+ ../Core/Inc/FRAM.h ../Core/Inc/SensorMeasurements.h \
+ ../Core/Inc/CaptureProtocolV2.h ../Core/Inc/NetworkSensor.h \
+ ../Core/Inc/NetworkAssociation.h ../Core/Inc/NetworkProtocol.h \
+ ../Core/Inc/NetworkPolicy.h ../Core/Inc/CaptureProtocolV2.h \
+ ../Core/Inc/SensorPower.h ../Core/Inc/SensorTime.h \
+ ../Core/Inc/SensorPowerPolicy.h ../Core/Inc/SensorCaptureSchedule.h \
+ ../Core/Inc/SensorJournalV2.h ../Core/Inc/LORA.h ../Core/Inc/main.h
 ../Core/Inc/main.h:
 ../Drivers/STM32L0xx_HAL_Driver/Inc/stm32l0xx_hal.h:
 ../Core/Inc/stm32l0xx_hal_conf.h:
@@ -62,14 +71,32 @@ Core/Src/main.o: ../Core/Src/main.c ../Core/Inc/main.h \
 ../Drivers/STM32L0xx_HAL_Driver/Inc/stm32l0xx_hal_iwdg.h:
 ../Drivers/STM32L0xx_HAL_Driver/Inc/stm32l0xx_hal_pwr.h:
 ../Drivers/STM32L0xx_HAL_Driver/Inc/stm32l0xx_hal_pwr_ex.h:
+../Drivers/STM32L0xx_HAL_Driver/Inc/stm32l0xx_hal_rtc.h:
+../Drivers/STM32L0xx_HAL_Driver/Inc/stm32l0xx_hal_rtc_ex.h:
 ../Drivers/STM32L0xx_HAL_Driver/Inc/stm32l0xx_hal_spi.h:
 ../Drivers/STM32L0xx_HAL_Driver/Inc/stm32l0xx_hal_tim.h:
 ../Drivers/STM32L0xx_HAL_Driver/Inc/stm32l0xx_hal_tim_ex.h:
 ../Drivers/STM32L0xx_HAL_Driver/Inc/stm32l0xx_hal_uart.h:
 ../Drivers/STM32L0xx_HAL_Driver/Inc/stm32l0xx_hal_uart_ex.h:
-../Core/Inc/LoRa.h:
-../Core/Inc/main.h:
 ../Core/Inc/FRAM.h:
-../Core/Inc/MCP9808.h:
 ../Core/Inc/MAX17048.h:
+../Core/Inc/MCP9808.h:
 ../Core/Inc/BrasensFirmware.h:
+../Core/Inc/SensorJournal.h:
+../Core/Inc/DeliveryProtocol.h:
+../Core/Inc/BrasensFirmware.h:
+../Core/Inc/FRAM.h:
+../Core/Inc/SensorMeasurements.h:
+../Core/Inc/CaptureProtocolV2.h:
+../Core/Inc/NetworkSensor.h:
+../Core/Inc/NetworkAssociation.h:
+../Core/Inc/NetworkProtocol.h:
+../Core/Inc/NetworkPolicy.h:
+../Core/Inc/CaptureProtocolV2.h:
+../Core/Inc/SensorPower.h:
+../Core/Inc/SensorTime.h:
+../Core/Inc/SensorPowerPolicy.h:
+../Core/Inc/SensorCaptureSchedule.h:
+../Core/Inc/SensorJournalV2.h:
+../Core/Inc/LORA.h:
+../Core/Inc/main.h:

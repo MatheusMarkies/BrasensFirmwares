@@ -12,7 +12,7 @@
 ../Core/Src/st25dv_driver.c:153:9:ST25DV_MB_Init	4
 ../Core/Src/st25dv_driver.c:176:6:ST25DV_MB_HasMessageFromRF	1
 ../Core/Src/st25dv_driver.c:184:9:ST25DV_MB_ReadMessage	3
-../Core/Src/st25dv_driver.c:210:9:ST25DV_MB_WriteMessage	4
+../Core/Src/st25dv_driver.c:210:9:ST25DV_MB_WriteMessage	6
 ../Core/Src/st25dv_driver.c:239:9:ST25DV_MB_Enable_Static	3
 ../Core/Src/st25dv_driver.c:260:9:ST25DV_MB_Disable_Static	3
 ../Core/Src/st25dv_driver.c:282:9:ST25DV_MB_ReadConfig_Static	2

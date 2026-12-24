@@ -1,0 +1,15 @@
+[
+  {
+    "label": "candidate05",
+    "from_utc": null,
+    "elf_sha256": "7cd4344aea51096b8d1e174e310e7e0c515ad5d214158bf0f7c686de18898c88",
+    "basis": "Installed normal image recorded by parent; source backup LORA-candidate05.c. Initial partial receipt predates candidate06 programming."
+  },
+  {
+    "label": "candidate06",
+    "from_utc": "2026-10-22T20:54:03.392+00:00",
+    "elf_sha256": "16696e608ce69d2661b84ca7d69f835967589a506a0087f1c75c8f2e41ba6a6c",
+    "basis": "Setup at 20:54:03.392 UTC follows candidate06 programming. The preceding boot at 20:53:45.536 UTC was candidate05 released by the preflight UID read under reset. Parent confirmed programmed and verified normal image.",
+    "program_log": "D:/BrasensFirmwares/sensor-power-evidence-20261022/candidate06-program.log"
+  }
+]

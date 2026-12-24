@@ -1,0 +1,231 @@
+2026-10-22T20:46:13.604+00:00 [S] Server confirmation persisted
+2026-10-22T20:46:13.609+00:00 [S] Power idle: stop=23756 sleep=2820949 uptime=6017722 last_ms=13 error=0
+2026-10-22T20:46:23.661+00:00 [S] Power idle: stop=23833 sleep=2820949 uptime=6027777 last_ms=128 error=0
+2026-10-22T20:46:33.709+00:00 [S] Power idle: stop=23910 sleep=2820949 uptime=6037831 last_ms=128 error=0
+2026-10-22T20:46:43.760+00:00 [S] Power idle: stop=23987 sleep=2820949 uptime=6047885 last_ms=131 error=0
+2026-10-22T20:46:53.807+00:00 [S] Power idle: stop=24065 sleep=2820949 uptime=6057940 last_ms=128 error=0
+2026-10-22T20:47:03.870+00:00 [S] Power idle: stop=24144 sleep=2820949 uptime=6067997 last_ms=131 error=0
+2026-10-22T20:47:13.915+00:00 [S] Power idle: stop=24221 sleep=2820949 uptime=6078052 last_ms=131 error=0
+2026-10-22T20:47:23.974+00:00 [S] Power idle: stop=24299 sleep=2820949 uptime=6088106 last_ms=131 error=0
+2026-10-22T20:47:34.017+00:00 [S] Power idle: stop=24376 sleep=2820949 uptime=6098161 last_ms=132 error=0
+2026-10-22T20:47:44.064+00:00 [S] Power idle: stop=24453 sleep=2820949 uptime=6108215 last_ms=128 error=0
+2026-10-22T20:47:54.124+00:00 [S] Power idle: stop=24530 sleep=2820949 uptime=6118269 last_ms=128 error=0
+2026-10-22T20:48:04.180+00:00 [S] Power idle: stop=24607 sleep=2820949 uptime=6128324 last_ms=128 error=0
+2026-10-22T20:48:14.250+00:00 [S] Power idle: stop=24684 sleep=2820949 uptime=6138378 last_ms=128 error=0
+2026-10-22T20:48:24.310+00:00 [S] Power idle: stop=24762 sleep=2820949 uptime=6148436 last_ms=131 error=0
+2026-10-22T20:48:34.377+00:00 [S] Power idle: stop=24840 sleep=2820949 uptime=6158490 last_ms=131 error=0
+2026-10-22T20:48:44.442+00:00 [S] Power idle: stop=24917 sleep=2820949 uptime=6168545 last_ms=132 error=0
+2026-10-22T20:48:54.498+00:00 [S] Power idle: stop=24995 sleep=2820949 uptime=6178599 last_ms=128 error=0
+2026-10-22T20:49:04.550+00:00 [S] Power idle: stop=25072 sleep=2820949 uptime=6188653 last_ms=128 error=0
+2026-10-22T20:49:14.611+00:00 [S] Power idle: stop=25150 sleep=2820949 uptime=6198711 last_ms=131 error=0
+2026-10-22T20:49:24.678+00:00 [S] Power idle: stop=25228 sleep=2820949 uptime=6208765 last_ms=131 error=0
+2026-10-22T20:49:34.732+00:00 [S] Power idle: stop=25305 sleep=2820949 uptime=6218820 last_ms=128 error=0
+2026-10-22T20:49:44.785+00:00 [S] Power idle: stop=25382 sleep=2820949 uptime=6228877 last_ms=131 error=0
+2026-10-22T20:49:54.850+00:00 [S] Power idle: stop=25460 sleep=2820949 uptime=6238932 last_ms=131 error=0
+2026-10-22T20:50:04.911+00:00 [S] Power idle: stop=25537 sleep=2820949 uptime=6248986 last_ms=131 error=0
+2026-10-22T20:50:14.971+00:00 [S] Power idle: stop=25614 sleep=2820949 uptime=6259041 last_ms=128 error=0
+2026-10-22T20:50:25.029+00:00 [S] Power idle: stop=25691 sleep=2820949 uptime=6269098 last_ms=131 error=0
+2026-10-22T20:50:35.097+00:00 [S] Power idle: stop=25768 sleep=2820949 uptime=6279153 last_ms=132 error=0
+2026-10-22T20:50:45.164+00:00 [S] Power idle: stop=25845 sleep=2820949 uptime=6289207 last_ms=131 error=0
+2026-10-22T20:50:55.230+00:00 [S] Power idle: stop=25923 sleep=2820949 uptime=6299261 last_ms=128 error=0
+2026-10-22T20:51:05.300+00:00 [S] Power idle: stop=26000 sleep=2820949 uptime=6309316 last_ms=128 error=0
+2026-10-22T20:51:15.355+00:00 [S] Power idle: stop=26077 sleep=2820949 uptime=6319370 last_ms=128 error=0
+2026-10-22T20:51:25.411+00:00 [S] Power idle: stop=26154 sleep=2820949 uptime=6329425 last_ms=132 error=0
+2026-10-22T20:51:35.474+00:00 [S] Power idle: stop=26231 sleep=2820949 uptime=6339479 last_ms=131 error=0
+2026-10-22T20:51:45.545+00:00 [S] Power idle: stop=26308 sleep=2820949 uptime=6349533 last_ms=131 error=0
+2026-10-22T20:51:55.611+00:00 [S] Power idle: stop=26385 sleep=2820949 uptime=6359588 last_ms=131 error=0
+2026-10-22T20:52:05.664+00:00 [S] Power idle: stop=26462 sleep=2820949 uptime=6369639 last_ms=128 error=0
+2026-10-22T20:52:15.716+00:00 [S] Power idle: stop=26539 sleep=2820949 uptime=6379693 last_ms=128 error=0
+2026-10-22T20:52:25.760+00:00 [S] Power idle: stop=26616 sleep=2820949 uptime=6389748 last_ms=128 error=0
+2026-10-22T20:52:35.803+00:00 [S] Power idle: stop=26693 sleep=2820949 uptime=6399802 last_ms=131 error=0
+2026-10-22T20:52:45.849+00:00 [S] Power idle: stop=26770 sleep=2820949 uptime=6409857 last_ms=132 error=0
+2026-10-22T20:52:55.895+00:00 [S] Power idle: stop=26849 sleep=2820949 uptime=6419914 last_ms=131 error=0
+2026-10-22T20:53:05.939+00:00 [S] Power idle: stop=26927 sleep=2820949 uptime=6429969 last_ms=132 error=0
+2026-10-22T20:53:16.001+00:00 [S] Power idle: stop=27004 sleep=2820949 uptime=6440023 last_ms=131 error=0
+2026-10-22T20:53:26.068+00:00 [S] Power idle: stop=27081 sleep=2820949 uptime=6450077 last_ms=131 error=0
+2026-10-22T20:53:36.125+00:00 [S] Power idle: stop=27159 sleep=2820949 uptime=6460132 last_ms=131 error=0
+2026-10-22T20:53:45.536+00:00 [S] Setup...
+2026-10-22T20:53:45.538+00:00 [S] Reset CSR=0x04060003 IWDG=0 POR=0 PIN=1 SW=0
+2026-10-22T20:53:45.544+00:00 [S] KX122_WHO_AMI Register Value = 0x 
+2026-10-22T20:53:45.548+00:00 [S] Register 0x0F: 0x1B 
+2026-10-22T20:53:45.548+00:00 [S] KX122 Ready
+2026-10-22T20:53:45.551+00:00 [S] MCP9808 Ready
+2026-10-22T20:53:45.551+00:00 [S] MAX17048 Ready
+2026-10-22T20:53:45.554+00:00 [S] FRAM Ready
+2026-10-22T20:53:45.554+00:00 [S] Ready!
+2026-10-22T20:53:45.556+00:00 [S] LoRa reset...
+2026-10-22T20:53:45.571+00:00 [S] LoRa init...
+2026-10-22T20:53:45.807+00:00 [S] LoRa init status=200 version=0x12 mode=0x89 SPIstate=1 SPIerror=0x00000000
+2026-10-22T20:53:45.807+00:00 [S] LoRa Ready
+2026-10-22T20:53:45.810+00:00 [S] WHO I AM KX122 Ready
+2026-10-22T20:53:45.814+00:00 [S] package_factor:
+2026-10-22T20:53:45.814+00:00 [S] 103.00
+2026-10-22T20:53:45.817+00:00 [S] data_sender_period:
+2026-10-22T20:53:45.817+00:00 [S] 0.00
+2026-10-22T20:53:45.820+00:00 [S] sampling_period_us:
+2026-10-22T20:53:45.824+00:00 [S] 244.00
+2026-10-22T20:53:45.824+00:00 [S] acc_sample_factor:
+2026-10-22T20:53:45.827+00:00 [S] 6.00
+2026-10-22T20:53:45.827+00:00 [S] 
+2026-10-22T20:53:45.830+00:00 [S] LowPower=1 RTC LSI=39936 Hz STOP<=130 ms
+2026-10-22T20:53:45.868+00:00 [S] Power idle: stop=0 sleep=13 uptime=2331 last_ms=0 error=0
+2026-10-22T20:53:48.388+00:00 [S] 
+2026-10-22T20:53:48.392+00:00 === INICIANDO CICLO DE 15 MINUTOS ===
+2026-10-22T20:53:48.395+00:00 [S] Amostrando em 3.2 kHz por polling...
+2026-10-22T20:54:03.392+00:00 [S] Setup...
+2026-10-22T20:54:03.395+00:00 [S] Reset CSR=0x04060003 IWDG=0 POR=0 PIN=1 SW=0
+2026-10-22T20:54:03.401+00:00 [S] KX122_WHO_AMI Register Value = 0x 
+2026-10-22T20:54:03.404+00:00 [S] Register 0x0F: 0x1B 
+2026-10-22T20:54:03.404+00:00 [S] KX122 Ready
+2026-10-22T20:54:03.408+00:00 [S] MCP9808 Ready
+2026-10-22T20:54:03.408+00:00 [S] MAX17048 Ready
+2026-10-22T20:54:03.411+00:00 [S] FRAM Ready
+2026-10-22T20:54:03.411+00:00 [S] Ready!
+2026-10-22T20:54:03.413+00:00 [S] LoRa reset...
+2026-10-22T20:54:03.454+00:00 [S] LoRa init...
+2026-10-22T20:54:03.691+00:00 [S] LoRa init status=200 version=0x12 mode=0x89 SPIstate=1 SPIerror=0x00000000
+2026-10-22T20:54:03.691+00:00 [S] LoRa Ready
+2026-10-22T20:54:03.694+00:00 [S] WHO I AM KX122 Ready
+2026-10-22T20:54:03.697+00:00 [S] package_factor:
+2026-10-22T20:54:03.697+00:00 [S] 103.00
+2026-10-22T20:54:03.700+00:00 [S] data_sender_period:
+2026-10-22T20:54:03.700+00:00 [S] 0.00
+2026-10-22T20:54:03.704+00:00 [S] sampling_period_us:
+2026-10-22T20:54:03.707+00:00 [S] 244.00
+2026-10-22T20:54:03.707+00:00 [S] acc_sample_factor:
+2026-10-22T20:54:03.711+00:00 [S] 6.00
+2026-10-22T20:54:03.711+00:00 [S] 
+2026-10-22T20:54:03.714+00:00 [S] LowPower=1 RTC LSI=39936 Hz STOP<=130 ms
+2026-10-22T20:54:03.752+00:00 [S] Power idle: stop=0 sleep=13 uptime=2356 last_ms=0 error=0
+2026-10-22T20:54:04.473+00:00 [S] 
+2026-10-22T20:54:04.476+00:00 === INICIANDO CICLO DE 15 MINUTOS ===
+2026-10-22T20:54:04.480+00:00 [S] Amostrando em 3.2 kHz por polling...
+2026-10-22T20:54:07.091+00:00 [S] Captura concluída. Exportando dados brutos da FRAM...
+2026-10-22T20:54:08.120+00:00 [S] V2 capture persisted; awaiting final server confirmation
+2026-10-22T20:54:25.477+00:00 [S] No final receipt: type=V result=0 session=1 pending=1; v2 data retained, retry scheduled
+2026-10-22T20:54:25.484+00:00 [S] Power idle: stop=17 sleep=17278 uptime=24122 last_ms=42 error=0
+2026-10-22T20:54:46.864+00:00 [S] No final receipt: type=V result=0 session=1 pending=1; v2 data retained, retry scheduled
+2026-10-22T20:54:46.871+00:00 [S] Power idle: stop=59 sleep=32823 uptime=45529 last_ms=45 error=0
+2026-10-22T20:55:26.446+00:00 [S] No final receipt: type=V result=0 session=1 pending=1; v2 data retained, retry scheduled
+2026-10-22T20:55:26.454+00:00 [S] Power idle: stop=98 sleep=65875 uptime=85126 last_ms=125 error=0
+2026-10-22T20:56:07.254+00:00 [S] Server confirmation persisted
+2026-10-22T20:56:07.259+00:00 [S] Power idle: stop=145 sleep=99450 uptime=125956 last_ms=10 error=0
+2026-10-22T20:56:17.303+00:00 [S] Power idle: stop=222 sleep=99450 uptime=135997 last_ms=131 error=0
+2026-10-22T20:56:27.331+00:00 [S] Power idle: stop=299 sleep=99450 uptime=146036 last_ms=132 error=0
+2026-10-22T20:56:37.360+00:00 [S] Power idle: stop=376 sleep=99450 uptime=156074 last_ms=131 error=0
+2026-10-22T20:56:47.398+00:00 [S] Power idle: stop=453 sleep=99450 uptime=166113 last_ms=132 error=0
+2026-10-22T20:56:57.432+00:00 [S] Power idle: stop=530 sleep=99450 uptime=176151 last_ms=131 error=0
+2026-10-22T20:57:07.469+00:00 [S] Power idle: stop=607 sleep=99450 uptime=186190 last_ms=132 error=0
+2026-10-22T20:57:17.487+00:00 [S] Power idle: stop=684 sleep=99450 uptime=196228 last_ms=131 error=0
+2026-10-22T20:57:27.521+00:00 [S] Power idle: stop=761 sleep=99450 uptime=206267 last_ms=129 error=0
+2026-10-22T20:57:37.544+00:00 [S] Power idle: stop=838 sleep=99450 uptime=216305 last_ms=128 error=0
+2026-10-22T20:57:47.560+00:00 [S] Power idle: stop=915 sleep=99450 uptime=226343 last_ms=128 error=0
+2026-10-22T20:57:57.585+00:00 [S] Power idle: stop=992 sleep=99450 uptime=236385 last_ms=128 error=0
+2026-10-22T20:58:07.601+00:00 [S] Power idle: stop=1069 sleep=99450 uptime=246424 last_ms=132 error=0
+2026-10-22T20:58:17.616+00:00 [S] Power idle: stop=1146 sleep=99450 uptime=256462 last_ms=131 error=0
+2026-10-22T20:58:27.632+00:00 [S] Power idle: stop=1223 sleep=99450 uptime=266501 last_ms=129 error=0
+2026-10-22T20:58:37.649+00:00 [S] Power idle: stop=1301 sleep=99450 uptime=276539 last_ms=128 error=0
+2026-10-22T20:58:47.666+00:00 [S] Power idle: stop=1378 sleep=99450 uptime=286577 last_ms=128 error=0
+2026-10-22T20:58:57.688+00:00 [S] Power idle: stop=1455 sleep=99450 uptime=296616 last_ms=128 error=0
+2026-10-22T20:59:07.707+00:00 [S] Power idle: stop=1532 sleep=99450 uptime=306658 last_ms=128 error=0
+2026-10-22T20:59:17.724+00:00 [S] Power idle: stop=1609 sleep=99450 uptime=316696 last_ms=131 error=0
+2026-10-22T20:59:27.744+00:00 [S] Power idle: stop=1686 sleep=99450 uptime=326734 last_ms=131 error=0
+2026-10-22T20:59:37.760+00:00 [S] Power idle: stop=1765 sleep=99450 uptime=336773 last_ms=128 error=0
+2026-10-22T20:59:47.792+00:00 [S] Power idle: stop=1842 sleep=99450 uptime=346811 last_ms=128 error=0
+2026-10-22T20:59:57.828+00:00 [S] Power idle: stop=1919 sleep=99450 uptime=356850 last_ms=128 error=0
+2026-10-22T21:00:07.859+00:00 [S] Power idle: stop=1996 sleep=99450 uptime=366888 last_ms=128 error=0
+2026-10-22T21:00:17.871+00:00 [S] Power idle: stop=2073 sleep=99450 uptime=376927 last_ms=128 error=0
+2026-10-22T21:00:27.892+00:00 [S] Power idle: stop=2151 sleep=99450 uptime=386968 last_ms=131 error=0
+2026-10-22T21:00:37.909+00:00 [S] Power idle: stop=2228 sleep=99450 uptime=397007 last_ms=131 error=0
+2026-10-22T21:00:47.925+00:00 [S] Power idle: stop=2305 sleep=99450 uptime=407045 last_ms=131 error=0
+2026-10-22T21:00:57.933+00:00 [S] Power idle: stop=2382 sleep=99450 uptime=417084 last_ms=132 error=0
+2026-10-22T21:01:07.944+00:00 [S] Power idle: stop=2459 sleep=99450 uptime=427122 last_ms=131 error=0
+2026-10-22T21:01:17.958+00:00 [S] Power idle: stop=2536 sleep=99450 uptime=437161 last_ms=128 error=0
+2026-10-22T21:01:27.981+00:00 [S] Power idle: stop=2614 sleep=99450 uptime=447199 last_ms=128 error=0
+2026-10-22T21:01:37.995+00:00 [S] Power idle: stop=2691 sleep=99450 uptime=457241 last_ms=132 error=0
+2026-10-22T21:01:48.011+00:00 [S] Power idle: stop=2768 sleep=99450 uptime=467279 last_ms=131 error=0
+2026-10-22T21:01:58.031+00:00 [S] Power idle: stop=2845 sleep=99450 uptime=477318 last_ms=132 error=0
+2026-10-22T21:02:08.062+00:00 [S] Power idle: stop=2922 sleep=99450 uptime=487356 last_ms=131 error=0
+2026-10-22T21:02:18.080+00:00 [S] Power idle: stop=2999 sleep=99450 uptime=497395 last_ms=132 error=0
+2026-10-22T21:02:28.097+00:00 [S] Power idle: stop=3076 sleep=99450 uptime=507433 last_ms=131 error=0
+2026-10-22T21:02:38.117+00:00 [S] Power idle: stop=3154 sleep=99450 uptime=517472 last_ms=129 error=0
+2026-10-22T21:02:48.153+00:00 [S] Power idle: stop=3232 sleep=99450 uptime=527513 last_ms=131 error=0
+2026-10-22T21:02:58.171+00:00 [S] Power idle: stop=3309 sleep=99450 uptime=537552 last_ms=132 error=0
+2026-10-22T21:03:08.207+00:00 [S] Power idle: stop=3386 sleep=99450 uptime=547590 last_ms=131 error=0
+2026-10-22T21:03:18.243+00:00 [S] Power idle: stop=3463 sleep=99450 uptime=557629 last_ms=132 error=0
+2026-10-22T21:03:28.267+00:00 [S] Power idle: stop=3540 sleep=99450 uptime=567667 last_ms=131 error=0
+2026-10-22T21:03:38.291+00:00 [S] Power idle: stop=3618 sleep=99450 uptime=577706 last_ms=129 error=0
+2026-10-22T21:03:48.310+00:00 [S] Power idle: stop=3695 sleep=99450 uptime=587744 last_ms=128 error=0
+2026-10-22T21:03:58.330+00:00 [S] Power idle: stop=3773 sleep=99450 uptime=597786 last_ms=132 error=0
+2026-10-22T21:04:08.365+00:00 [S] Power idle: stop=3853 sleep=99450 uptime=607827 last_ms=131 error=0
+2026-10-22T21:04:18.390+00:00 [S] Power idle: stop=3930 sleep=99450 uptime=617866 last_ms=132 error=0
+2026-10-22T21:04:28.406+00:00 [S] Power idle: stop=4007 sleep=99450 uptime=627904 last_ms=131 error=0
+2026-10-22T21:04:38.431+00:00 [S] Power idle: stop=4084 sleep=99450 uptime=637943 last_ms=132 error=0
+2026-10-22T21:04:48.460+00:00 [S] Power idle: stop=4161 sleep=99450 uptime=647981 last_ms=131 error=0
+2026-10-22T21:04:58.490+00:00 [S] Power idle: stop=4239 sleep=99450 uptime=658020 last_ms=132 error=0
+2026-10-22T21:05:08.512+00:00 [S] Power idle: stop=4316 sleep=99450 uptime=668058 last_ms=128 error=0
+2026-10-22T21:05:18.540+00:00 [S] Power idle: stop=4394 sleep=99450 uptime=678097 last_ms=129 error=0
+2026-10-22T21:05:28.570+00:00 [S] Power idle: stop=4471 sleep=99450 uptime=688138 last_ms=131 error=0
+2026-10-22T21:05:38.591+00:00 [S] Power idle: stop=4548 sleep=99450 uptime=698177 last_ms=132 error=0
+2026-10-22T21:05:48.617+00:00 [S] Power idle: stop=4625 sleep=99450 uptime=708215 last_ms=131 error=0
+2026-10-22T21:05:58.648+00:00 [S] Power idle: stop=4703 sleep=99450 uptime=718254 last_ms=128 error=0
+2026-10-22T21:06:08.679+00:00 [S] Power idle: stop=4780 sleep=99450 uptime=728292 last_ms=128 error=0
+2026-10-22T21:06:18.713+00:00 [S] Power idle: stop=4857 sleep=99450 uptime=738334 last_ms=129 error=0
+2026-10-22T21:06:28.744+00:00 [S] Power idle: stop=4934 sleep=99450 uptime=748372 last_ms=131 error=0
+2026-10-22T21:06:38.766+00:00 [S] Power idle: stop=5011 sleep=99450 uptime=758411 last_ms=132 error=0
+2026-10-22T21:06:48.789+00:00 [S] Power idle: stop=5088 sleep=99450 uptime=768449 last_ms=128 error=0
+2026-10-22T21:06:58.814+00:00 [S] Power idle: stop=5165 sleep=99450 uptime=778488 last_ms=129 error=0
+2026-10-22T21:07:08.841+00:00 [S] Power idle: stop=5243 sleep=99450 uptime=788529 last_ms=131 error=0
+2026-10-22T21:07:18.863+00:00 [S] Power idle: stop=5320 sleep=99450 uptime=798568 last_ms=132 error=0
+2026-10-22T21:07:28.881+00:00 [S] Power idle: stop=5397 sleep=99450 uptime=808606 last_ms=131 error=0
+2026-10-22T21:07:38.903+00:00 [S] Power idle: stop=5474 sleep=99450 uptime=818645 last_ms=128 error=0
+2026-10-22T21:07:48.927+00:00 [S] Power idle: stop=5552 sleep=99450 uptime=828683 last_ms=128 error=0
+2026-10-22T21:07:58.959+00:00 [S] Power idle: stop=5629 sleep=99450 uptime=838725 last_ms=132 error=0
+2026-10-22T21:08:08.980+00:00 [S] Power idle: stop=5706 sleep=99450 uptime=848763 last_ms=131 error=0
+2026-10-22T21:08:18.984+00:00 [S] Power idle: stop=5783 sleep=99450 uptime=858802 last_ms=132 error=0
+2026-10-22T21:08:29.010+00:00 [S] Power idle: stop=5860 sleep=99450 uptime=868840 last_ms=131 error=0
+2026-10-22T21:08:39.024+00:00 [S] Power idle: stop=5937 sleep=99450 uptime=878879 last_ms=132 error=0
+2026-10-22T21:08:49.036+00:00 [S] Power idle: stop=6014 sleep=99450 uptime=888917 last_ms=128 error=0
+2026-10-22T21:08:59.052+00:00 [S] Power idle: stop=6091 sleep=99450 uptime=898956 last_ms=129 error=0
+2026-10-22T21:09:03.165+00:00 [S] 
+2026-10-22T21:09:03.168+00:00 === INICIANDO CICLO DE 15 MINUTOS ===
+2026-10-22T21:09:03.171+00:00 [S] Amostrando em 3.2 kHz por polling...
+2026-10-22T21:09:05.781+00:00 [S] Captura concluída. Exportando dados brutos da FRAM...
+2026-10-22T21:09:06.811+00:00 [S] V2 capture persisted; awaiting final server confirmation
+2026-10-22T21:10:25.067+00:00 [S] No final receipt: type=V result=0 session=1 pending=1; v2 data retained, retry scheduled
+2026-10-22T21:10:25.074+00:00 [S] Power idle: stop=6136 sleep=174713 uptime=985122 last_ms=42 error=0
+2026-10-22T21:10:34.533+00:00 [S] No final receipt: type=V result=0 session=1 pending=1; v2 data retained, retry scheduled
+2026-10-22T21:10:35.191+00:00 [S] Power idle: stop=6187 sleep=178252 uptime=995247 last_ms=131 error=0
+2026-10-22T21:10:56.849+00:00 [S] No final receipt: type=V result=0 session=1 pending=1; v2 data retained, retry scheduled
+2026-10-22T21:10:56.856+00:00 [S] Power idle: stop=6225 sleep=194579 uptime=1016949 last_ms=23 error=0
+2026-10-22T21:11:06.069+00:00 [S] Server confirmation persisted
+2026-10-22T21:11:07.980+00:00 [S] Power idle: stop=6265 sleep=200385 uptime=1028077 last_ms=54 error=0
+2026-10-22T21:11:18.009+00:00 [S] Power idle: stop=6342 sleep=200385 uptime=1038116 last_ms=128 error=0
+2026-10-22T21:11:28.035+00:00 [S] Power idle: stop=6420 sleep=200385 uptime=1048158 last_ms=132 error=0
+2026-10-22T21:11:38.060+00:00 [S] Power idle: stop=6498 sleep=200385 uptime=1058196 last_ms=128 error=0
+2026-10-22T21:11:48.085+00:00 [S] Power idle: stop=6576 sleep=200385 uptime=1068238 last_ms=132 error=0
+2026-10-22T21:11:58.114+00:00 [S] Power idle: stop=6653 sleep=200385 uptime=1078276 last_ms=131 error=0
+2026-10-22T21:12:08.145+00:00 [S] Power idle: stop=6730 sleep=200385 uptime=1088315 last_ms=132 error=0
+2026-10-22T21:12:18.179+00:00 [S] Power idle: stop=6807 sleep=200385 uptime=1098353 last_ms=128 error=0
+2026-10-22T21:12:28.212+00:00 [S] Power idle: stop=6884 sleep=200385 uptime=1108392 last_ms=129 error=0
+2026-10-22T21:12:38.239+00:00 [S] Power idle: stop=6962 sleep=200385 uptime=1118433 last_ms=128 error=0
+2026-10-22T21:12:48.273+00:00 [S] Power idle: stop=7040 sleep=200385 uptime=1128475 last_ms=129 error=0
+2026-10-22T21:12:58.306+00:00 [S] Power idle: stop=7118 sleep=200385 uptime=1138513 last_ms=128 error=0
+2026-10-22T21:13:08.333+00:00 [S] Power idle: stop=7195 sleep=200385 uptime=1148552 last_ms=128 error=0
+2026-10-22T21:13:18.361+00:00 [S] Power idle: stop=7274 sleep=200385 uptime=1158593 last_ms=131 error=0
+2026-10-22T21:13:28.389+00:00 [S] Power idle: stop=7352 sleep=200385 uptime=1168632 last_ms=128 error=0
+2026-10-22T21:13:38.411+00:00 [S] Power idle: stop=7430 sleep=200385 uptime=1178674 last_ms=132 error=0
+2026-10-22T21:13:48.434+00:00 [S] Power idle: stop=7509 sleep=200385 uptime=1188715 last_ms=128 error=0
+2026-10-22T21:13:58.461+00:00 [S] Power idle: stop=7586 sleep=200385 uptime=1198754 last_ms=132 error=0
+2026-10-22T21:14:08.491+00:00 [S] Power idle: stop=7663 sleep=200385 uptime=1208792 last_ms=131 error=0
+2026-10-22T21:14:18.518+00:00 [S] Power idle: stop=7740 sleep=200385 uptime=1218831 last_ms=132 error=0
+2026-10-22T21:14:28.538+00:00 [S] Power idle: stop=7817 sleep=200385 uptime=1228869 last_ms=131 error=0
+2026-10-22T21:14:38.563+00:00 [S] Power idle: stop=7894 sleep=200385 uptime=1238908 last_ms=129 error=0
+2026-10-22T21:14:48.584+00:00 [S] Power idle: stop=7971 sleep=200385 uptime=1248946 last_ms=128 error=0
+2026-10-22T21:14:58.597+00:00 [S] Power idle: stop=8048 sleep=200385 uptime=1258988 last_ms=128 error=0
+2026-10-22T21:15:08.624+00:00 [S] Power idle: stop=8126 sleep=200385 uptime=1269026 last_ms=128 error=0
+2026-10-22T21:15:18.654+00:00 [S] Power idle: stop=8203 sleep=200385 uptime=1279065 last_ms=129 error=0
+2026-10-22T21:15:28.675+00:00 [S] Power idle: stop=8280 sleep=200385 uptime=1289106 last_ms=131 error=0
+2026-10-22T21:15:38.692+00:00 [S] Power idle: stop=8357 sleep=200385 uptime=1299145 last_ms=132 error=0
+2026-10-22T21:15:48.706+00:00 [S] Power idle: stop=8434 sleep=200385 uptime=1309183 last_ms=128 error=0
+2026-10-22T21:15:58.716+00:00 [S] Power idle: stop=8511 sleep=200385 uptime=1319225 last_ms=132 error=0

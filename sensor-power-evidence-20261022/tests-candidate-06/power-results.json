@@ -1,0 +1,13 @@
+{
+  "groups_passed": 24,
+  "failure_line": 0,
+  "finished": 1,
+  "execution": "Cortex-M0+ production SensorTime/SensorPower/SensorCaptureSchedule; simulated RTC, clocks, watchdog, bus state and IRQs; no hardware proof",
+  "source_sha256": {
+    "D:\\BrasensFirmwares\\sensor-power-evidence-20261022\\tests-candidate-06\\test_sensor_power.c": "e4b0976f992a81313be2a0cc22c91da1c157ee262b5afeced88f8416324b0e08",
+    "D:\\BrasensFirmwares\\VibSensor 3.0 HAL\\Core\\Src\\SensorTime.c": "2be96324a89e282104bfeb9ac43737e05cdc1f29785f7c7a15831ab69d3a6e45",
+    "D:\\BrasensFirmwares\\VibSensor 3.0 HAL\\Core\\Src\\SensorPower.c": "cd2443e1be28ded58901ab505cf672ac9866636fcb2e30d1f875ca9dd9f61bdb",
+    "D:\\BrasensFirmwares\\VibSensor 3.0 HAL\\Core\\Inc\\SensorPowerPolicy.h": "725230841ab4b42149783a664737738fa6a9d05169f20a21a7ab7335faea9a33",
+    "D:\\BrasensFirmwares\\VibSensor 3.0 HAL\\Core\\Inc\\SensorCaptureSchedule.h": "9584ce2259cb6e9f3d1a66bc9846fbbe796deefde93da9c6ab3ecc8e5196a25d"
+  }
+}

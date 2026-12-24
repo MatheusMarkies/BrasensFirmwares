@@ -1,0 +1,12 @@
+{
+  "CompactExit": 0,
+  "RemainingFreeC": 755798016,
+  "EnumeratedFiles": 921,
+  "VerifiedReadableFiles": 919,
+  "AllReadableContentsHashVerified": true,
+  "ExcludedLockedFiles": [
+    "backend.stderr.log",
+    "backend.stdout.log"
+  ],
+  "ExclusionReason": "Open backend stdout/stderr handles could not be hashed before or after. Their content preservation is not asserted by this audit."
+}

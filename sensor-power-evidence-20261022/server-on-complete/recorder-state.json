@@ -1,0 +1,17 @@
+{
+  "sensor": {
+    "lines": 231,
+    "errors": 0,
+    "valid": 0
+  },
+  "ina226": {
+    "lines": 180011,
+    "errors": 0,
+    "valid": 180011
+  },
+  "bridge": {
+    "lines": 11152,
+    "errors": 0,
+    "valid": 0
+  }
+}

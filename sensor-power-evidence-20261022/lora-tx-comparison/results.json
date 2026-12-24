@@ -1,0 +1,383 @@
+{
+  "groups_passed": 12,
+  "all_comparisons_passed": true,
+  "execution": "real ARM Cortex-M0+ LoRa_transmit/read/write/readReg/writeReg/gotoMode/BurstWrite; simulated HAL SPI/NSS/tick/WFI, radio TxDone and IRQ timing",
+  "physical_timing_or_energy_validated": false,
+  "flashed": false,
+  "source_sha256": {
+    "D:\\BrasensFirmwares\\sensor-power-evidence-20261022\\LORA-candidate05.c": "abc0df489f13c303b437c05b4769f35b8d8fff304e49452291476dfbc775fdfe",
+    "D:\\BrasensFirmwares\\VibSensor 3.0 HAL\\Core\\Src\\LORA.c": "c8489846185ff4ced25a0ded4118c1c3094f7327b9f499bf2eb3fceb47dcfced",
+    "D:\\BrasensFirmwares\\sensor-power-evidence-20261022\\test_lora_tx_fixture.c": "9697e4bc9dc252d5be20c2ebd85cef0195995f05bc809870f5db81d327bfc147",
+    "D:\\BrasensFirmwares\\sensor-power-evidence-20261022\\compare_lora_tx_timing.py": "fcb1aa99a1a4ea2e6d29a4e258d5a0c47ec33e44131b1c58ec7091fa467a736a"
+  },
+  "elf_sha256": {
+    "D:\\BrasensFirmwares\\sensor-power-evidence-20261022\\lora-tx-comparison\\candidate05.elf": "2032551abb9d7274a2fcc6e54b3d2a1eee5fada4f3ac08b85ad43eb0696a465d",
+    "D:\\BrasensFirmwares\\sensor-power-evidence-20261022\\lora-tx-comparison\\candidate06.elf": "521141a689d855259e5d35b47eea2c5d611f12fe35368527392b30ac5bf1207c"
+  },
+  "comparisons": [
+    {
+      "case": {
+        "name": "immediate_TxDone_standby",
+        "mode": 1,
+        "timeout": 20,
+        "done_after_us": 0
+      },
+      "identical_SPI_NSS_bytes_registers_polling_return_elapsed": true,
+      "result": 1,
+      "elapsed_us": 0,
+      "poll_times_us": [
+        0
+      ],
+      "candidate05_waits": {
+        "HAL_Delay_calls": 0,
+        "WFI_service_calls": 0,
+        "simulated_busy_wait_us": 0,
+        "simulated_yielded_wait_us": 0
+      },
+      "candidate06_waits": {
+        "HAL_Delay_calls": 0,
+        "WFI_service_calls": 0,
+        "simulated_busy_wait_us": 0,
+        "simulated_yielded_wait_us": 0,
+        "early_wake_calls": 0
+      }
+    },
+    {
+      "case": {
+        "name": "delayed_TxDone_standby",
+        "mode": 1,
+        "timeout": 20,
+        "done_after_us": 6500
+      },
+      "identical_SPI_NSS_bytes_registers_polling_return_elapsed": true,
+      "result": 1,
+      "elapsed_us": 8000,
+      "poll_times_us": [
+        0,
+        2000,
+        4000,
+        6000,
+        8000
+      ],
+      "candidate05_waits": {
+        "HAL_Delay_calls": 4,
+        "WFI_service_calls": 0,
+        "simulated_busy_wait_us": 8000,
+        "simulated_yielded_wait_us": 0
+      },
+      "candidate06_waits": {
+        "HAL_Delay_calls": 0,
+        "WFI_service_calls": 8,
+        "simulated_busy_wait_us": 0,
+        "simulated_yielded_wait_us": 8000,
+        "early_wake_calls": 0
+      }
+    },
+    {
+      "case": {
+        "name": "delayed_TxDone_from_sleep",
+        "mode": 0,
+        "timeout": 20,
+        "done_after_us": 6500
+      },
+      "identical_SPI_NSS_bytes_registers_polling_return_elapsed": true,
+      "result": 1,
+      "elapsed_us": 11000,
+      "poll_times_us": [
+        3000,
+        5000,
+        7000,
+        9000,
+        11000
+      ],
+      "candidate05_waits": {
+        "HAL_Delay_calls": 5,
+        "WFI_service_calls": 0,
+        "simulated_busy_wait_us": 11000,
+        "simulated_yielded_wait_us": 0
+      },
+      "candidate06_waits": {
+        "HAL_Delay_calls": 0,
+        "WFI_service_calls": 11,
+        "simulated_busy_wait_us": 0,
+        "simulated_yielded_wait_us": 11000,
+        "early_wake_calls": 0
+      }
+    },
+    {
+      "case": {
+        "name": "immediate_TxDone_from_sleep",
+        "mode": 0,
+        "timeout": 20,
+        "done_after_us": 0
+      },
+      "identical_SPI_NSS_bytes_registers_polling_return_elapsed": true,
+      "result": 1,
+      "elapsed_us": 3000,
+      "poll_times_us": [
+        3000
+      ],
+      "candidate05_waits": {
+        "HAL_Delay_calls": 1,
+        "WFI_service_calls": 0,
+        "simulated_busy_wait_us": 3000,
+        "simulated_yielded_wait_us": 0
+      },
+      "candidate06_waits": {
+        "HAL_Delay_calls": 0,
+        "WFI_service_calls": 3,
+        "simulated_busy_wait_us": 0,
+        "simulated_yielded_wait_us": 3000,
+        "early_wake_calls": 0
+      }
+    },
+    {
+      "case": {
+        "name": "timeout_three_polls",
+        "mode": 1,
+        "timeout": 3,
+        "done_after_us": null
+      },
+      "identical_SPI_NSS_bytes_registers_polling_return_elapsed": true,
+      "result": 0,
+      "elapsed_us": 4000,
+      "poll_times_us": [
+        0,
+        2000,
+        4000
+      ],
+      "candidate05_waits": {
+        "HAL_Delay_calls": 2,
+        "WFI_service_calls": 0,
+        "simulated_busy_wait_us": 4000,
+        "simulated_yielded_wait_us": 0
+      },
+      "candidate06_waits": {
+        "HAL_Delay_calls": 0,
+        "WFI_service_calls": 4,
+        "simulated_busy_wait_us": 0,
+        "simulated_yielded_wait_us": 4000,
+        "early_wake_calls": 0
+      }
+    },
+    {
+      "case": {
+        "name": "timeout_one_poll_from_sleep",
+        "mode": 0,
+        "timeout": 1,
+        "done_after_us": null
+      },
+      "identical_SPI_NSS_bytes_registers_polling_return_elapsed": true,
+      "result": 0,
+      "elapsed_us": 3000,
+      "poll_times_us": [
+        3000
+      ],
+      "candidate05_waits": {
+        "HAL_Delay_calls": 1,
+        "WFI_service_calls": 0,
+        "simulated_busy_wait_us": 3000,
+        "simulated_yielded_wait_us": 0
+      },
+      "candidate06_waits": {
+        "HAL_Delay_calls": 0,
+        "WFI_service_calls": 3,
+        "simulated_busy_wait_us": 0,
+        "simulated_yielded_wait_us": 3000,
+        "early_wake_calls": 0
+      }
+    },
+    {
+      "case": {
+        "name": "uint32_tick_rollover",
+        "mode": 0,
+        "timeout": 20,
+        "done_after_us": 6500,
+        "initial_tick": 4294967294
+      },
+      "identical_SPI_NSS_bytes_registers_polling_return_elapsed": true,
+      "result": 1,
+      "elapsed_us": 11000,
+      "poll_times_us": [
+        3000,
+        5000,
+        7000,
+        9000,
+        11000
+      ],
+      "candidate05_waits": {
+        "HAL_Delay_calls": 5,
+        "WFI_service_calls": 0,
+        "simulated_busy_wait_us": 11000,
+        "simulated_yielded_wait_us": 0
+      },
+      "candidate06_waits": {
+        "HAL_Delay_calls": 0,
+        "WFI_service_calls": 11,
+        "simulated_busy_wait_us": 0,
+        "simulated_yielded_wait_us": 11000,
+        "early_wake_calls": 0
+      }
+    },
+    {
+      "case": {
+        "name": "near_tick_boundary_sleep",
+        "mode": 0,
+        "timeout": 20,
+        "done_after_us": 6500,
+        "phase_us": 999
+      },
+      "identical_SPI_NSS_bytes_registers_polling_return_elapsed": true,
+      "result": 1,
+      "elapsed_us": 10001,
+      "poll_times_us": [
+        2001,
+        4001,
+        6001,
+        8001,
+        10001
+      ],
+      "candidate05_waits": {
+        "HAL_Delay_calls": 5,
+        "WFI_service_calls": 0,
+        "simulated_busy_wait_us": 10001,
+        "simulated_yielded_wait_us": 0
+      },
+      "candidate06_waits": {
+        "HAL_Delay_calls": 0,
+        "WFI_service_calls": 11,
+        "simulated_busy_wait_us": 0,
+        "simulated_yielded_wait_us": 10001,
+        "early_wake_calls": 0
+      }
+    },
+    {
+      "case": {
+        "name": "early_nonlatched_interrupts",
+        "mode": 1,
+        "timeout": 20,
+        "done_after_us": 6500,
+        "early_irq_us": 250
+      },
+      "identical_SPI_NSS_bytes_registers_polling_return_elapsed": true,
+      "result": 1,
+      "elapsed_us": 8000,
+      "poll_times_us": [
+        0,
+        2000,
+        4000,
+        6000,
+        8000
+      ],
+      "candidate05_waits": {
+        "HAL_Delay_calls": 4,
+        "WFI_service_calls": 0,
+        "simulated_busy_wait_us": 8000,
+        "simulated_yielded_wait_us": 0
+      },
+      "candidate06_waits": {
+        "HAL_Delay_calls": 0,
+        "WFI_service_calls": 32,
+        "simulated_busy_wait_us": 0,
+        "simulated_yielded_wait_us": 8000,
+        "early_wake_calls": 24
+      }
+    },
+    {
+      "case": {
+        "name": "TxDone_IRQ_latches_before_tick",
+        "mode": 0,
+        "timeout": 20,
+        "done_after_us": 6500,
+        "tx_done_irq": true
+      },
+      "identical_SPI_NSS_bytes_registers_polling_return_elapsed": true,
+      "result": 1,
+      "elapsed_us": 11000,
+      "poll_times_us": [
+        3000,
+        5000,
+        7000,
+        9000,
+        11000
+      ],
+      "candidate05_waits": {
+        "HAL_Delay_calls": 5,
+        "WFI_service_calls": 0,
+        "simulated_busy_wait_us": 11000,
+        "simulated_yielded_wait_us": 0
+      },
+      "candidate06_waits": {
+        "HAL_Delay_calls": 0,
+        "WFI_service_calls": 160,
+        "simulated_busy_wait_us": 1500,
+        "simulated_yielded_wait_us": 9500,
+        "early_wake_calls": 1
+      }
+    },
+    {
+      "case": {
+        "name": "preexisting_latched_radio_event",
+        "mode": 1,
+        "timeout": 20,
+        "done_after_us": 6500,
+        "initial_radio_event": true
+      },
+      "identical_SPI_NSS_bytes_registers_polling_return_elapsed": true,
+      "result": 1,
+      "elapsed_us": 8000,
+      "poll_times_us": [
+        0,
+        2000,
+        4000,
+        6000,
+        8000
+      ],
+      "candidate05_waits": {
+        "HAL_Delay_calls": 4,
+        "WFI_service_calls": 0,
+        "simulated_busy_wait_us": 8000,
+        "simulated_yielded_wait_us": 0
+      },
+      "candidate06_waits": {
+        "HAL_Delay_calls": 0,
+        "WFI_service_calls": 800,
+        "simulated_busy_wait_us": 8000,
+        "simulated_yielded_wait_us": 0,
+        "early_wake_calls": 0
+      }
+    },
+    {
+      "case": {
+        "name": "early_IRQ_timeout_rollover",
+        "mode": 0,
+        "timeout": 3,
+        "done_after_us": null,
+        "early_irq_us": 200,
+        "initial_tick": 4294967294,
+        "phase_us": 990
+      },
+      "identical_SPI_NSS_bytes_registers_polling_return_elapsed": true,
+      "result": 0,
+      "elapsed_us": 6010,
+      "poll_times_us": [
+        2010,
+        4010,
+        6010
+      ],
+      "candidate05_waits": {
+        "HAL_Delay_calls": 3,
+        "WFI_service_calls": 0,
+        "simulated_busy_wait_us": 6010,
+        "simulated_yielded_wait_us": 0
+      },
+      "candidate06_waits": {
+        "HAL_Delay_calls": 0,
+        "WFI_service_calls": 31,
+        "simulated_busy_wait_us": 0,
+        "simulated_yielded_wait_us": 6010,
+        "early_wake_calls": 24
+      }
+    }
+  ]
+}

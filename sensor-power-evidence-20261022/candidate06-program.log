@@ -1,0 +1,58 @@
+      -------------------------------------------------------------------
+                       STM32CubeProgrammer v2.21.0                  
+      -------------------------------------------------------------------
+
+ST-LINK SN  : 0672FF393238424E43082547
+ST-LINK FW  : V2J47M34
+Board       : NUCLEO-F103RB
+Voltage     : 3.26V
+SWD freq    : 240 KHz
+Connect mode: Under Reset
+Reset mode  : Hardware reset
+Device ID   : 0x417
+Revision ID : Rev X
+Device name : STM32L05x/L06x/L010
+Flash size  : 64 KBytes
+Device type : MCU
+Device CPU  : Cortex-M0+
+BL Version  : 0xC0
+
+
+
+Opening and parsing file: sensor-v2-1111B-lowpower.hex
+
+
+Memory Programming ...
+  File          : sensor-v2-1111B-lowpower.hex
+  Size          : 56.33 KB 
+  Address       : 0x08000000
+
+
+Erasing memory corresponding to segment 0:
+Erasing internal memory sectors [0 450]
+Download in Progress:
+�������������������������������������������������� 0%
+���  7%���� 15%���� 23%���� 31%���� 39%���� 47%���� 55%���� 63%���� 71%���� 79%���� 87%���� 95%��� 100%
+
+File download complete
+Time elapsed during download operation: 00:00:07.905
+
+
+
+Verifying...
+
+
+Read progress:
+�������������������������������������������������� 50%
+�������������������������������������������������� 100%
+
+Time elapsed during verifying operation: 00:00:03.333
+
+
+Download verified successfully
+
+
+
+MCU Reset
+
+Software reset is performed

@@ -1,0 +1,7 @@
+../Core/Src/SensorPower.c:17:6:SensorPower_Init	8	static
+../Core/Src/SensorPower.c:22:6:SensorPower_RadioEvent	0	static
+../Core/Src/SensorPower.c:23:6:SensorPower_RadioConsumed	0	static
+../Core/Src/SensorPower.c:24:6:SensorPower_RtcEvent	0	static
+../Core/Src/SensorPower.c:26:6:SensorPower_WaitForInterrupt	8	static,ignoring_inline_asm
+../Core/Src/SensorPower.c:41:6:SensorPower_IdleUntil	184	static,ignoring_inline_asm
+../Core/Src/SensorPower.c:114:6:Enter_Sleep_Mode	8	static

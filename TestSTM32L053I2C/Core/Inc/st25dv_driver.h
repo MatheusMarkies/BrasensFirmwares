@@ -44,6 +44,9 @@
 #define ST25DV_MB_HOST_PUT_MSG 0x02 // I2C colocou mensagem
 #define ST25DV_MB_RF_PUT_MSG   0x04 // RF colocou mensagem
 
+#define ST25DV_MB_RF_MISS_MSG      0x20
+#define ST25DV_MB_HOST_CURRENT_MSG 0x40
+
 /* --- Register Map (System Configuration, E2=1) --- */
 #define ST25DV_REG_GPO          0x0000
 

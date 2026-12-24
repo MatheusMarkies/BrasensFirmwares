@@ -1,0 +1,8 @@
+{
+  "groups_passed": 8,
+  "failure_line": 0,
+  "finished": 1,
+  "execution": "ARM Cortex-M0+ wire codec and sensor conversions under Unicorn; no radio/FRAM/modem integration or flashing",
+  "codec_sha256": "9341acbef9d0ca51405649b1ca460d43abd05c8ea5ec79326ca3afc63b8eb82e",
+  "max_radio_frame": 250
+}

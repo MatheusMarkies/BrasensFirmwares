@@ -1,0 +1,30 @@
+[
+  {
+    "file": "D:\\BrasensFirmwares\\VibSensor 3.0 HAL\\Core\\Src\\main.c",
+    "before_sha256": "71cf0ff879d65eca82aa9294a552583a4e5735eb9d687da9984f4d26f84494ca",
+    "after_sha256": "6defde2156ae64b35639749b488347ee13accfc6ae471d6158c9044126f9f770",
+    "added_lines": 49,
+    "removed_lines": 11
+  },
+  {
+    "file": "D:\\BrasensFirmwares\\VibSensor 3.0 HAL\\Core\\Src\\LORA.c",
+    "before_sha256": "79383bfc40986e17999809a8cc56c4cd5490ee66714140b25cc41a5f91dec73a",
+    "after_sha256": "c8489846185ff4ced25a0ded4118c1c3094f7327b9f499bf2eb3fceb47dcfced",
+    "added_lines": 19,
+    "removed_lines": 4
+  },
+  {
+    "file": "D:\\BrasensFirmwares\\VibSensor 3.0 HAL\\Core\\Src\\SensorPower.c",
+    "before_sha256": "867b00fd0d68ac5c5cb023f0633849ab3f208386e8505bd33903e996586ebed5",
+    "after_sha256": "cd2443e1be28ded58901ab505cf672ac9866636fcb2e30d1f875ca9dd9f61bdb",
+    "added_lines": 20,
+    "removed_lines": 3
+  },
+  {
+    "file": "D:\\BrasensFirmwares\\VibSensor 3.0 HAL\\Core\\Inc\\SensorPowerPolicy.h",
+    "before_sha256": "3c4b9e5837034414015aa4a7ad6d22ff3c65646d2ae7cdea910592917852acbb",
+    "after_sha256": "725230841ab4b42149783a664737738fa6a9d05169f20a21a7ab7335faea9a33",
+    "added_lines": 3,
+    "removed_lines": 1
+  }
+]

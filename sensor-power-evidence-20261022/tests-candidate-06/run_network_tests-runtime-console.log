@@ -1,0 +1,28 @@
+{
+  "groups_passed": 15,
+  "failure_line": 0,
+  "finished": 1,
+  "execution": "Cortex-M0+ production network runtime; simulated clock, radio and I2C, no RF or flashing",
+  "sha256": {
+    "D:\\BrasensFirmwares\\VibSensor 3.0 HAL\\Core\\Inc\\NetworkProtocol.h": "2875f98a62ace9bf0ce61c12e25827b1762adf3af4985f302797ab79e7ad0635",
+    "D:\\BrasensFirmwares\\VibSensor 3.0 HAL\\Core\\Inc\\NetworkAssociation.h": "4427ef5f01fb8014c3c079cc963f2725464ed96ba36c642e981cda7d80886c2b",
+    "D:\\BrasensFirmwares\\VibSensor 3.0 HAL\\Core\\Inc\\NetworkSensor.h": "66ec1d65a9aef7984248204fa1285906ed0e1c9f2f8eb4aa952c98c61808f98a",
+    "D:\\BrasensFirmwares\\VibSensor 3.0 HAL\\Core\\Inc\\NetworkPolicy.h": "035a240a9a0fb38873b0683f0ce659cd7874f93c03afd935163e06094b95b2d7",
+    "D:\\BrasensFirmwares\\Mainboard MonoChip\\Core\\Inc\\NetworkGateway.h": "facfe709c2b95386bb8cd2d833a243175c677accbd86d557385296f44abc95c8",
+    "D:\\BrasensFirmwares\\Mainboard MonoChip\\Core\\Inc\\NetworkHttp.h": "453a7d3d8fcdf4a401720eb73eb1a74c7d7718ecea213fc591b8d12ea336f369",
+    "D:\\BrasensFirmwares\\Mainboard MonoChip\\Core\\Inc\\MainboardHealth.h": "72ed4cd153600528e934d1ccd42f67e06d85acd8c91b254fd13454c5244a7dc0",
+    "D:\\BrasensFirmwares\\Mainboard MonoChip\\Core\\Inc\\FramQueue.h": "7e967efb358f644fc38939cb2f60fe2d5f54e1e374fcbcd93e1b23be7427c2ad",
+    "D:\\BrasensFirmwares\\Mainboard MonoChip\\Core\\Src\\FRAM.c": "62a44eebf068aeb440e83a52f34d55c02b37f5cae4749e681ae6aacbdeb3ee7d",
+    "D:\\BrasensFirmwares\\sensor-power-evidence-20261022\\tests-candidate-06\\tests\\test_network_runtime.c": "e0150af40b3e9fe2f60d4eb28f6d6b22b4fdc38277ef7571827e90061662228e"
+  },
+  "diagnostics": [
+    1,
+    0,
+    1,
+    2767637,
+    0,
+    0,
+    6,
+    3
+  ]
+}

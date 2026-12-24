@@ -1,0 +1,11 @@
+{
+  "elf": "D:\\BrasensFirmwares\\sensor-power-evidence-20261022\\tests-candidate-06\\measurement-fixture\\sensor-measurement-fixture.elf",
+  "spi_reads_max_triplets": 4,
+  "drdy_alignment_and_300us_abort": true,
+  "spi_error_and_stall_abort": true,
+  "max17048_shifted_address": 108,
+  "soc_percent": 75.25,
+  "negative_temperature_c": -5,
+  "physical_timing_validated": false,
+  "hardware": "simulated"
+}

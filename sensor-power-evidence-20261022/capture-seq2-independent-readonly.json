@@ -1,0 +1,219 @@
+{
+  "observed_at_utc": "2026-10-22T21:00:43.974314+00:00",
+  "read_only": true,
+  "sensor_uid": "1047383132343238002f004d",
+  "capture_session": "00000001",
+  "capture_sequence": 2,
+  "loader_sha256": "3dfdb8f4e07fdf5c4651ebad7ce48067bac4e15a6ef58786bfff4fc46853b688",
+  "verification_script_sha256": "b9dba628ae443d188ba9c7b0813455ae3c7dfee0803fc4b9b1f459525bfe5c3a",
+  "database_timezone": "America/Sao_Paulo",
+  "sensor_capture_columns": {
+    "id": "uuid",
+    "battery": "double precision",
+    "battery_source": "character varying",
+    "capture_sequence": "bigint",
+    "capture_session": "character varying",
+    "completed_at": "timestamp without time zone",
+    "expires_at": "timestamp without time zone",
+    "first_received_at": "timestamp without time zone",
+    "payload": "bytea",
+    "presence": "bytea",
+    "raw_crc32": "bigint",
+    "raw_sha256": "character varying",
+    "sample_rate": "integer",
+    "sensitivity": "double precision",
+    "sensor_uid": "character varying",
+    "summary_sha256": "character varying",
+    "temperature": "double precision",
+    "total_samples": "integer"
+  },
+  "sensor_device": {
+    "sensor_uid": "1047383132343238002f004d",
+    "association_generation": 383,
+    "completed_sequence": 2,
+    "last_received_at": "2026-10-22 17:56:06.967103",
+    "legacy_key": "1111B",
+    "mainboard_key": "MB-1447383039363133002a0041",
+    "retired_sequence": 0,
+    "session_counter": 1,
+    "asset_id": null
+  },
+  "sensor_capture": {
+    "id": "5f19a55a-5f39-4bf2-b85d-90b655cd9d1f",
+    "battery": 0.03125,
+    "battery_source": "max17048",
+    "capture_sequence": 2,
+    "capture_session": "00000001",
+    "completed_at": "2026-10-22 17:56:06.969135",
+    "expires_at": "2027-01-20 17:54:09.379656",
+    "first_received_at": "2026-10-22 17:54:09.379656",
+    "raw_crc32": 491791314,
+    "raw_sha256": "841fcbfff6167407615cffc0da9fa9147c0cd2b884d4365c8124a2e00e214e23",
+    "sample_rate": 3200,
+    "sensitivity": 4096.0,
+    "sensor_uid": "1047383132343238002f004d",
+    "summary_sha256": "0d373bc5475f7cd307083bbb099a260ff95b77c0c2ec276bab3264b5fe116c17",
+    "temperature": 26.0625,
+    "total_samples": 4096,
+    "payload_bytes": 24576,
+    "presence_hex": "ffffffffffffffffffffffffff0f",
+    "expected_packets": 108,
+    "received_packets": 108,
+    "received_samples_per_axis": 4096,
+    "missing_packet_starts": [],
+    "computed_raw_crc32": 491791314,
+    "computed_raw_sha256": "841fcbfff6167407615cffc0da9fa9147c0cd2b884d4365c8124a2e00e214e23",
+    "stored_crc_matches_payload": true,
+    "stored_sha_matches_payload": true,
+    "complete_4096_xyz": true,
+    "summary_completed_in_db": true
+  },
+  "bridge_log": {
+    "files": [
+      {
+        "file": "D:\\BrasensFirmwares\\sensor-power-evidence-20261022\\server-on\\bridge.log",
+        "bytes": 253133,
+        "sha256": "b0285c2b1c6e0e8c46482f33e8a7e79a0eefccf58cb5e0da0aae73d5618ad75d"
+      },
+      {
+        "file": "D:\\BrasensFirmwares\\sensor-power-evidence-20261022\\server-on-complete\\bridge.log",
+        "bytes": 492993,
+        "sha256": "b98a33236865a29f006bea056fa75be608e1e62164cbbbf49c436fb3c0389552"
+      }
+    ],
+    "bytes_read": 746127,
+    "snapshot_sha256": "76173cc4991e85fe8fb875e82df4ed5e8caf240d5e2d1c5acdc9ae3d4c388e54",
+    "observed_unique_xyz_samples": 4096,
+    "latest_v": {
+      "log_time": "2026-10-22T20:56:06.504+00:00",
+      "start": 4066,
+      "end": 4096
+    },
+    "conflicting_duplicate_indices": [],
+    "samples_differing_from_db_payload": [],
+    "samples_not_present_at_db_snapshot": [],
+    "http_status_counts": {
+      "200": 196,
+      "201": 2
+    },
+    "d_summaries": [
+      {
+        "log_time": "2026-10-22T20:56:06.899+00:00",
+        "summary": {
+          "type": "D",
+          "key": "1111B",
+          "protocolVersion": 2,
+          "captureSession": "00000001",
+          "captureSequence": 2,
+          "total_samples": 4096,
+          "sample_rate": 3200,
+          "sensitivity": 4096,
+          "rawCrc32": 491791314,
+          "temperature": 26.0625,
+          "battery": 0.03125,
+          "batterySource": "max17048",
+          "mainboardKey": "MB-FEc4MDk2MTMAKgBB",
+          "sensorUid": "1047383132343238002f004d",
+          "associationGeneration": 383
+        }
+      }
+    ],
+    "committed_receipts": [
+      {
+        "log_time": "2026-10-22T20:56:07.061+00:00",
+        "receipt": {
+          "captureSequence": 2,
+          "timestamp": "2026-10-22T20:54:09.379656Z",
+          "status": "committed",
+          "captureSession": "00000001",
+          "captureId": "5f19a55a-5f39-4bf2-b85d-90b655cd9d1f",
+          "protocolVersion": 2,
+          "rawCrc32": 491791314,
+          "expiresAt": "2027-01-20T20:54:09.379656Z"
+        }
+      }
+    ],
+    "complete_xyz_observed": true,
+    "raw_payload_digest": {
+      "bytes": 24576,
+      "crc32": 491791314,
+      "sha256": "841fcbfff6167407615cffc0da9fa9147c0cd2b884d4365c8124a2e00e214e23",
+      "all_bytes_equal_db_payload": true
+    },
+    "summary_checks": [
+      {
+        "log_time": "2026-10-22T20:56:06.899+00:00",
+        "computed_summary_sha256": "0d373bc5475f7cd307083bbb099a260ff95b77c0c2ec276bab3264b5fe116c17",
+        "stored_summary_sha_matches": true,
+        "raw_crc_matches_db_payload": true
+      }
+    ],
+    "committed_receipt_checks": [
+      {
+        "log_time": "2026-10-22T20:56:07.061+00:00",
+        "matches_db_capture_id": true,
+        "matches_db_payload_crc": true
+      }
+    ]
+  },
+  "sensor_log": {
+    "confirmation_lines": [
+      {
+        "file": "D:\\BrasensFirmwares\\sensor-power-evidence-20261022\\server-on-complete\\sensor.log",
+        "line": "2026-10-22T20:46:13.604+00:00 [S] Server confirmation persisted"
+      },
+      {
+        "file": "D:\\BrasensFirmwares\\sensor-power-evidence-20261022\\server-on-complete\\sensor.log",
+        "line": "2026-10-22T20:56:07.254+00:00 [S] Server confirmation persisted"
+      }
+    ],
+    "idle_report_count": 78,
+    "first_idle": {
+      "log_time": "2026-10-22T20:46:13.609+00:00",
+      "stop": 23756,
+      "sleep": 2820949,
+      "uptime": 6017722,
+      "last_ms": 13,
+      "error": 0
+    },
+    "last_idle": {
+      "log_time": "2026-10-22T21:00:37.909+00:00",
+      "stop": 2228,
+      "sleep": 99450,
+      "uptime": 397007,
+      "last_ms": 131,
+      "error": 0
+    },
+    "nonzero_errors": [],
+    "capture_confirmation_candidates": [
+      {
+        "file": "D:\\BrasensFirmwares\\sensor-power-evidence-20261022\\server-on-complete\\sensor.log",
+        "line": "2026-10-22T20:56:07.254+00:00 [S] Server confirmation persisted",
+        "receipt_log_time": "2026-10-22T20:56:07.061+00:00",
+        "delay_after_receipt_ms": 193.0,
+        "capture_id": "5f19a55a-5f39-4bf2-b85d-90b655cd9d1f"
+      }
+    ],
+    "idle_after_capture_confirmation": {
+      "count": 28,
+      "first": {
+        "log_time": "2026-10-22T20:56:07.259+00:00",
+        "stop": 145,
+        "sleep": 99450,
+        "uptime": 125956,
+        "last_ms": 10,
+        "error": 0
+      },
+      "last": {
+        "log_time": "2026-10-22T21:00:37.909+00:00",
+        "stop": 2228,
+        "sleep": 99450,
+        "uptime": 397007,
+        "last_ms": 131,
+        "error": 0
+      },
+      "nonzero_errors": []
+    }
+  },
+  "sensor_confirmation_scope": "Sensor log reports successful durable confirmation followed by repeated STOP/error=0 when present. This verifier does not independently read the sensor FRAM. A confirmation line alone can also denote provisioning; correlate it with the matching D/committed receipt."
+}

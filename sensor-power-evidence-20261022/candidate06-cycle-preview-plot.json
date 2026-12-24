@@ -1,0 +1,91 @@
+{
+  "output": "D:\\BrasensFirmwares\\sensor-power-evidence-20261022\\candidate06-cycle-preview.png",
+  "complete_cycle": false,
+  "selected_firmware_phase": "candidate06",
+  "boot_id": 2,
+  "from_utc": "2026-10-22T20:54:04.476000+00:00",
+  "to_utc": "2026-10-22T21:02:45.993000+00:00",
+  "metrics": {
+    "from_utc": "2026-10-22T20:54:04.476000+00:00",
+    "to_utc": "2026-10-22T21:02:45.993000+00:00",
+    "requested_host_seconds": 521.517,
+    "covered_device_seconds": 521.5059999996707,
+    "charge_uC": 4943438.218200002,
+    "charge_uAh": 1373.177282833334,
+    "energy_uJ": 16150363.006783998,
+    "weighted_mean_uA": 9479.158855704676,
+    "weighted_mean_uW": 30968.700277262764,
+    "samples_inside": 52151,
+    "gaps": [],
+    "host_timestamp_collisions_with_valid_device_time": 0,
+    "boundary_timestamp_ambiguity_ms": 0.0,
+    "device_vs_host_duration_difference_s": -0.011000000329318027,
+    "duration_consistency_tolerance_s": 0.521517,
+    "device_host_duration_consistent": true,
+    "maximum_integrated_device_delta_ms": 10.0,
+    "maximum_allowed_device_delta_ms": 15.0,
+    "negative_samples_inside": 44,
+    "mean_bus_V": 3.2730814174224845,
+    "median_uA": 200.0,
+    "raw_values_clipped_or_filtered": false
+  },
+  "source_snapshot_audit": "D:\\BrasensFirmwares\\sensor-power-evidence-20261022\\cycle-energy-audit.json",
+  "verified_audit_prefixes": [
+    {
+      "path": "D:\\BrasensFirmwares\\sensor-power-evidence-20261022\\server-on\\ina226.csv",
+      "verified_prefix_bytes": 528610,
+      "verified_prefix_sha256": "3a8def8c260e2470243ad92244af9aa9b0cd69ee2d589e88fe377b2b2eba24bb"
+    },
+    {
+      "path": "D:\\BrasensFirmwares\\sensor-power-evidence-20261022\\server-on\\sensor.log",
+      "verified_prefix_bytes": 0,
+      "verified_prefix_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "D:\\BrasensFirmwares\\sensor-power-evidence-20261022\\server-on\\bridge.log",
+      "verified_prefix_bytes": 253133,
+      "verified_prefix_sha256": "b0285c2b1c6e0e8c46482f33e8a7e79a0eefccf58cb5e0da0aae73d5618ad75d"
+    },
+    {
+      "path": "D:\\BrasensFirmwares\\sensor-power-evidence-20261022\\server-on-complete\\ina226.csv",
+      "verified_prefix_bytes": 8679339,
+      "verified_prefix_sha256": "e6ae4844bf5d55aeeb781648c6c820b82b98ece245ceed6f9c158a265e092d82"
+    },
+    {
+      "path": "D:\\BrasensFirmwares\\sensor-power-evidence-20261022\\server-on-complete\\sensor.log",
+      "verified_prefix_bytes": 13011,
+      "verified_prefix_sha256": "ccb88ada597896eb357e2f90ea5843432128f522537a1511714e2c3cec33cdd0"
+    },
+    {
+      "path": "D:\\BrasensFirmwares\\sensor-power-evidence-20261022\\server-on-complete\\bridge.log",
+      "verified_prefix_bytes": 504400,
+      "verified_prefix_sha256": "b9bbe3c01d66365f903d4d7cc5687811d1ddf2a8c6743249f72d0242d59796d5"
+    },
+    {
+      "path": "D:\\BrasensFirmwares\\sensor-power-evidence-20261022\\firmware-phases.json",
+      "verified_prefix_bytes": 799,
+      "verified_prefix_sha256": "47de1e8508959df6e4265450b4c2cb7e714e7e4b2580d71de59ae52e0fa3cd7a"
+    }
+  ],
+  "plotted_source_sha256_at_read": {
+    "D:\\BrasensFirmwares\\sensor-power-evidence-20261022\\server-on\\ina226.csv": "3a8def8c260e2470243ad92244af9aa9b0cd69ee2d589e88fe377b2b2eba24bb",
+    "D:\\BrasensFirmwares\\sensor-power-evidence-20261022\\server-on\\sensor.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "D:\\BrasensFirmwares\\sensor-power-evidence-20261022\\server-on\\bridge.log": "b0285c2b1c6e0e8c46482f33e8a7e79a0eefccf58cb5e0da0aae73d5618ad75d",
+    "D:\\BrasensFirmwares\\sensor-power-evidence-20261022\\server-on-complete\\ina226.csv": "5eba06f9125c5aaa0d951b2204f48402b7a2135d19f9dd9302b336cc458ea1ca",
+    "D:\\BrasensFirmwares\\sensor-power-evidence-20261022\\server-on-complete\\sensor.log": "00ebf907667be793df465909d8ac44ea500570c2019b6b1bbb48a1d3b3fedc3c",
+    "D:\\BrasensFirmwares\\sensor-power-evidence-20261022\\server-on-complete\\bridge.log": "e0c03f47efbe4e61a4afbdd582f5d90713fd67a9fc8326ef432d4e290265b46f"
+  },
+  "source_snapshot_bytes": {
+    "D:\\BrasensFirmwares\\sensor-power-evidence-20261022\\server-on\\ina226.csv": 528610,
+    "D:\\BrasensFirmwares\\sensor-power-evidence-20261022\\server-on\\sensor.log": 0,
+    "D:\\BrasensFirmwares\\sensor-power-evidence-20261022\\server-on\\bridge.log": 253133,
+    "D:\\BrasensFirmwares\\sensor-power-evidence-20261022\\server-on-complete\\ina226.csv": 8687572,
+    "D:\\BrasensFirmwares\\sensor-power-evidence-20261022\\server-on-complete\\sensor.log": 13114,
+    "D:\\BrasensFirmwares\\sensor-power-evidence-20261022\\server-on-complete\\bridge.log": 504587
+  },
+  "host_utc_regressions": [],
+  "cumulative_curve_final_energy_J": 16.15036300678443,
+  "raw_points_plotted": 52151,
+  "raw_values_clipped_or_filtered": false,
+  "firmware_saving_vs_original_demonstrated": false
+}

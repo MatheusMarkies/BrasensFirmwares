@@ -1,10 +1,10 @@
-15:42:45 **** Build of configuration Release for project Mainboard MonoChip ****
+13:52:02 **** Incremental Build of configuration Debug for project Mainboard MonoChip ****
 make -j12 all 
 arm-none-eabi-size  Mainboard\ MonoChip.elf 
    text	   data	    bss	    dec	    hex	filename
-  46664	    504	   5784	  52952	   ced8	Mainboard MonoChip.elf
+  55304	    496	   7464	  63264	   f720	Mainboard MonoChip.elf
 Finished building: default.size.stdout
  
 
-15:42:45 Build Finished. 0 errors, 0 warnings. (took 678ms)
+13:52:03 Build Finished. 0 errors, 0 warnings. (took 307ms)
 

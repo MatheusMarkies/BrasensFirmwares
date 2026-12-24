@@ -1,0 +1,81 @@
+{
+  "candidate": "D:\\BrasensFirmwares\\sensor-power-evidence-20261022\\candidate-06\\sensor-v2-1111B-lowpower.elf",
+  "candidate_sha256": "16696e608ce69d2661b84ca7d69f835967589a506a0087f1c75c8f2e41ba6a6c",
+  "candidate_source_hashes_verified": true,
+  "groups_passed": 93,
+  "memory": {
+    "flash_bytes": 57684,
+    "static_ram_bytes": 3424,
+    "reserved_heap_bytes": 512,
+    "reserved_stack_bytes": 2560,
+    "ram_free_above_linker_reservations": 1696
+  },
+  "largest_linked_compiler_frames": [
+    {
+      "function": "Sensor_SendPending",
+      "bytes": 864,
+      "kind": "static"
+    },
+    {
+      "function": "Sensor_WorkLoop",
+      "bytes": 400,
+      "kind": "static"
+    },
+    {
+      "function": "FRAM_JournalLoad",
+      "bytes": 312,
+      "kind": "static"
+    },
+    {
+      "function": "setup",
+      "bytes": 216,
+      "kind": "static"
+    },
+    {
+      "function": "SensorPower_IdleUntil",
+      "bytes": 184,
+      "kind": "static,ignoring_inline_asm"
+    },
+    {
+      "function": "main",
+      "bytes": 176,
+      "kind": "static"
+    },
+    {
+      "function": "Sensor_RadioSleep",
+      "bytes": 136,
+      "kind": "static,ignoring_inline_asm"
+    },
+    {
+      "function": "SystemClock_Config",
+      "bytes": 120,
+      "kind": "static"
+    },
+    {
+      "function": "FRAM_WriteVerified",
+      "bytes": 104,
+      "kind": "static"
+    },
+    {
+      "function": "LoRa_setAutoLDO",
+      "bytes": 96,
+      "kind": "static"
+    },
+    {
+      "function": "SensorTime_Snapshot",
+      "bytes": 80,
+      "kind": "static"
+    },
+    {
+      "function": "SensorTime_InitRtc",
+      "bytes": 80,
+      "kind": "static"
+    }
+  ],
+  "legacy_4152_byte_fifo_function_linked": false,
+  "stack_scope": "individual compiler frames; no dynamic maximum or full call-chain watermark",
+  "simulation_scope": "Unicorn ARM Cortex-M0+ code; simulated RTC, radio, I2C, SPI and interrupts; no current or physical timing proof",
+  "instrumented_main_lora": "-fno-inline -fno-ipa-cp -fno-ipa-sra, other 35 objects from exact candidate-06",
+  "hardware_access": false,
+  "flashed_by_tests": false
+}

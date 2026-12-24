@@ -1,0 +1,10 @@
+{
+  "checked_backed_up_files": 41,
+  "only_changed_files": [
+    "Core/Inc/SensorPowerPolicy.h",
+    "Core/Src/LORA.c",
+    "Core/Src/main.c",
+    "Core/Src/SensorPower.c"
+  ],
+  "backup_hashes_all_match": true
+}

@@ -26,6 +26,8 @@
 		<item key="SmartImportRootWizardPage.STORE_NESTED_PROJECTS" value="true"/>
 		<item key="SmartImportRootWizardPage.STORE_CONFIGURE_NATURES" value="true"/>
 		<list key="org.eclipse.ui.internal.wizards.datatransfer.SmartImportRootWizardPage.knownSources">
+			<item value="D:\Route-ECU-Firmware\Route-ECU-Telemetry-G0"/>
+			<item value="D:\Route-ECU-Firmware\Route-ECU-Engine-H7"/>
 			<item value="D:\BrasensFirmwares\TestSTM32L053I2C"/>
 			<item value="C:\Users\Matheus Markies\Documents\Integralab_VibSensor"/>
 			<item value="D:\BrasensFirmwares\Blank"/>

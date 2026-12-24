@@ -1,0 +1,155 @@
+
+
+In file included from D:\BrasensFirmwares\VibSensor 3.0 HAL\Core\Src\LORA.c:1:
+D:\BrasensFirmwares\VibSensor 3.0 HAL\Core\Inc/LoRa.h:1:1: warning: multi-line comment [-Wcomment]
+    1 | // -------------------------------------------------- \\
+      | ^
+D:\BrasensFirmwares\VibSensor 3.0 HAL\Core\Src\LORA.c: In function 'LoRa_isvalid':
+D:\BrasensFirmwares\VibSensor 3.0 HAL\Core\Src\LORA.c:426:28: warning: unused parameter '_LoRa' [-Wunused-parameter]
+  426 | uint8_t LoRa_isvalid(LoRa* _LoRa){
+      |                      ~~~~~~^~~~~
+D:\BrasensFirmwares\VibSensor 3.0 HAL\Core\Src\LORA.c: In function 'LoRa_receive':
+D:\BrasensFirmwares\VibSensor 3.0 HAL\Core\Src\LORA.c:513:9: warning: this 'for' clause does not guard... [-Wmisleading-indentation]
+  513 |         for(int i=0; i<length; i++)
+      |         ^~~
+D:\BrasensFirmwares\VibSensor 3.0 HAL\Core\Src\LORA.c:516:17: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the 'for'
+  516 |                 LoRa_gotoMode(_LoRa, STNBY_MODE);
+      |                 ^~~~~~~~~~~~~
+
+
+
+
+
+In file included from D:\BrasensFirmwares\VibSensor 3.0 HAL\Core\Src\main.c:101:
+D:\BrasensFirmwares\VibSensor 3.0 HAL\Core\Inc/LORA.h:1:1: warning: multi-line comment [-Wcomment]
+    1 | // -------------------------------------------------- \\
+      | ^
+D:\BrasensFirmwares\VibSensor 3.0 HAL\Core\Src\main.c: In function 'KX122_Init':
+D:\BrasensFirmwares\VibSensor 3.0 HAL\Core\Src\main.c:751:13: warning: unused variable 'i' [-Wunused-variable]
+  751 |         int i;
+      |             ^
+D:\BrasensFirmwares\VibSensor 3.0 HAL\Core\Src\main.c: In function 'KX122_StartBuffer':
+D:\BrasensFirmwares\VibSensor 3.0 HAL\Core\Src\main.c:817:52: warning: pointer targets in passing argument 3 of 'KX122_ReadRegister' differ in signedness [-Wpointer-sign]
+  817 |         rc = KX122_ReadRegister(hspi, KX122_CNTL1, &cntlreg);
+      |                                                    ^~~~~~~~
+      |                                                    |
+      |                                                    int8_t * {aka signed char *}
+D:\BrasensFirmwares\VibSensor 3.0 HAL\Core\Src\main.c:137:39: note: expected 'uint8_t *' {aka 'unsigned char *'} but argument is of type 'int8_t *' {aka 'signed char *'}
+  137 |                 uint8_t reg, uint8_t *data);
+      |                              ~~~~~~~~~^~~~
+D:\BrasensFirmwares\VibSensor 3.0 HAL\Core\Src\main.c: In function 'KX122_ReadBufferData':
+D:\BrasensFirmwares\VibSensor 3.0 HAL\Core\Src\main.c:928:29: warning: passing argument 1 of 'KX122_GetBufferSize' from incompatible pointer type [-Wincompatible-pointer-types]
+  928 |         KX122_GetBufferSize(&hi2c1, bufferSize);
+      |                             ^~~~~~
+      |                             |
+      |                             I2C_HandleTypeDef * {aka struct __I2C_HandleTypeDef *}
+D:\BrasensFirmwares\VibSensor 3.0 HAL\Core\Src\main.c:915:58: note: expected 'SPI_HandleTypeDef *' {aka 'struct __SPI_HandleTypeDef *'} but argument is of type 'I2C_HandleTypeDef *' {aka 'struct __I2C_HandleTypeDef *'}
+  915 | HAL_StatusTypeDef KX122_GetBufferSize(SPI_HandleTypeDef *hspi, uint8_t *data) {
+      |                                       ~~~~~~~~~~~~~~~~~~~^~~~
+D:\BrasensFirmwares\VibSensor 3.0 HAL\Core\Src\main.c:928:37: warning: passing argument 2 of 'KX122_GetBufferSize' makes pointer from integer without a cast [-Wint-conversion]
+  928 |         KX122_GetBufferSize(&hi2c1, bufferSize);
+      |                                     ^~~~~~~~~~
+      |                                     |
+      |                                     uint8_t {aka unsigned char}
+D:\BrasensFirmwares\VibSensor 3.0 HAL\Core\Src\main.c:915:73: note: expected 'uint8_t *' {aka 'unsigned char *'} but argument is of type 'uint8_t' {aka 'unsigned char'}
+  915 | HAL_StatusTypeDef KX122_GetBufferSize(SPI_HandleTypeDef *hspi, uint8_t *data) {
+      |                                                                ~~~~~~~~~^~~~
+D:\BrasensFirmwares\VibSensor 3.0 HAL\Core\Src\main.c: In function 'KX122_ReadFifoAligned':
+D:\BrasensFirmwares\VibSensor 3.0 HAL\Core\Src\main.c:162:25: warning: comparison of integer expressions of different signedness: 'unsigned int' and 'int' [-Wsign-compare]
+  162 | #define MIN(x, y) (((x) < (y)) ? (x) : (y))
+      |                         ^
+D:\BrasensFirmwares\VibSensor 3.0 HAL\Core\Src\main.c:1141:24: note: in expansion of macro 'MIN'
+ 1141 |         uint16_t count=MIN(4U,samples-done);
+      |                        ^~~
+D:\BrasensFirmwares\VibSensor 3.0 HAL\Core\Src\main.c:162:40: warning: operand of '?:' changes signedness from 'int' to 'unsigned int' due to unsignedness of other operand [-Wsign-compare]
+  162 | #define MIN(x, y) (((x) < (y)) ? (x) : (y))
+      |                                        ^~~
+D:\BrasensFirmwares\VibSensor 3.0 HAL\Core\Src\main.c:1141:24: note: in expansion of macro 'MIN'
+ 1141 |         uint16_t count=MIN(4U,samples-done);
+      |                        ^~~
+D:\BrasensFirmwares\VibSensor 3.0 HAL\Core\Src\main.c: In function 'reset_FRAM_and_start_processing':
+D:\BrasensFirmwares\VibSensor 3.0 HAL\Core\Src\main.c:1195:15: warning: unused variable 'accel' [-Wunused-variable]
+ 1195 |         float accel[3];
+      |               ^~~~~
+D:\BrasensFirmwares\VibSensor 3.0 HAL\Core\Src\main.c: In function 'readAndSendFRAMData':
+D:\BrasensFirmwares\VibSensor 3.0 HAL\Core\Src\main.c:1427:29: warning: unused variable 'start_tag' [-Wunused-variable]
+ 1427 |                 const char *start_tag = "<START_CSV>\r\nIndex,X_g,Y_g,Z_g\r\n";
+      |                             ^~~~~~~~~
+D:\BrasensFirmwares\VibSensor 3.0 HAL\Core\Src\main.c:1441:38: warning: unused variable 'buffer' [-Wunused-variable]
+ 1441 |                                 char buffer[64];
+      |                                      ^~~~~~
+D:\BrasensFirmwares\VibSensor 3.0 HAL\Core\Src\main.c:1451:29: warning: comparison of integer expressions of different signedness: 'int' and 'long unsigned int' [-Wsign-compare]
+ 1451 |         if (current_package == (package_factor - 1)) {
+      |                             ^~
+D:\BrasensFirmwares\VibSensor 3.0 HAL\Core\Src\main.c:1452:22: warning: unused variable 'rms_buffer' [-Wunused-variable]
+ 1452 |                 char rms_buffer[256];
+      |                      ^~~~~~~~~~
+D:\BrasensFirmwares\VibSensor 3.0 HAL\Core\Src\main.c: In function 'Sensor_WorkLoop':
+D:\BrasensFirmwares\VibSensor 3.0 HAL\Core\Src\main.c:1956: warning: "CHUNK_SIZE" redefined
+ 1956 |                 #define CHUNK_SIZE 128
+      | 
+D:\BrasensFirmwares\VibSensor 3.0 HAL\Core\Src\main.c:104: note: this is the location of the previous definition
+  104 | #define CHUNK_SIZE 300
+      | 
+D:\BrasensFirmwares\VibSensor 3.0 HAL\Core\Src\main.c: At top level:
+D:\BrasensFirmwares\VibSensor 3.0 HAL\Core\Src\main.c:140:26: warning: 'KX122_ReadBuffer' declared 'static' but never defined [-Wunused-function]
+  140 | static HAL_StatusTypeDef KX122_ReadBuffer(SPI_HandleTypeDef *hspi,
+      |                          ^~~~~~~~~~~~~~~~
+
+
+
+
+
+
+D:\BrasensFirmwares\VibSensor 3.0 HAL\Core\Src\tim.c: In function 'MX_TIM2_Init':
+D:\BrasensFirmwares\VibSensor 3.0 HAL\Core\Src\tim.c:30:5: warning: implicit declaration of function 'Error_Handler' [-Wimplicit-function-declaration]
+   30 |     Error_Handler();
+      |     ^~~~~~~~~~~~~
+
+
+
+D:\BrasensFirmwares\VibSensor 3.0 HAL\Drivers\STM32L0xx_HAL_Driver\Src\stm32l0xx_hal_cortex.c: In function 'HAL_NVIC_SetPriority':
+D:\BrasensFirmwares\VibSensor 3.0 HAL\Drivers\STM32L0xx_HAL_Driver\Src\stm32l0xx_hal_cortex.c:131:78: warning: unused parameter 'SubPriority' [-Wunused-parameter]
+  131 | void HAL_NVIC_SetPriority(IRQn_Type IRQn, uint32_t PreemptPriority, uint32_t SubPriority)
+      |                                                                     ~~~~~~~~~^~~~~~~~~~~
+
+
+D:\BrasensFirmwares\VibSensor 3.0 HAL\Drivers\STM32L0xx_HAL_Driver\Src\stm32l0xx_hal_exti.c: In function 'HAL_EXTI_GetPending':
+D:\BrasensFirmwares\VibSensor 3.0 HAL\Drivers\STM32L0xx_HAL_Driver\Src\stm32l0xx_hal_exti.c:466:66: warning: unused parameter 'Edge' [-Wunused-parameter]
+  466 | uint32_t HAL_EXTI_GetPending(EXTI_HandleTypeDef *hexti, uint32_t Edge)
+      |                                                         ~~~~~~~~~^~~~
+D:\BrasensFirmwares\VibSensor 3.0 HAL\Drivers\STM32L0xx_HAL_Driver\Src\stm32l0xx_hal_exti.c: In function 'HAL_EXTI_ClearPending':
+D:\BrasensFirmwares\VibSensor 3.0 HAL\Drivers\STM32L0xx_HAL_Driver\Src\stm32l0xx_hal_exti.c:495:64: warning: unused parameter 'Edge' [-Wunused-parameter]
+  495 | void HAL_EXTI_ClearPending(EXTI_HandleTypeDef *hexti, uint32_t Edge)
+      |                                                       ~~~~~~~~~^~~~
+
+D:\BrasensFirmwares\VibSensor 3.0 HAL\Drivers\STM32L0xx_HAL_Driver\Src\stm32l0xx_hal_flash.c: In function 'HAL_FLASH_Program':
+D:\BrasensFirmwares\VibSensor 3.0 HAL\Drivers\STM32L0xx_HAL_Driver\Src\stm32l0xx_hal_flash.c:228:46: warning: unused parameter 'TypeProgram' [-Wunused-parameter]
+  228 | HAL_StatusTypeDef HAL_FLASH_Program(uint32_t TypeProgram, uint32_t Address, uint32_t Data)
+      |                                     ~~~~~~~~~^~~~~~~~~~~
+D:\BrasensFirmwares\VibSensor 3.0 HAL\Drivers\STM32L0xx_HAL_Driver\Src\stm32l0xx_hal_flash.c: In function 'HAL_FLASH_Program_IT':
+D:\BrasensFirmwares\VibSensor 3.0 HAL\Drivers\STM32L0xx_HAL_Driver\Src\stm32l0xx_hal_flash.c:270:49: warning: unused parameter 'TypeProgram' [-Wunused-parameter]
+  270 | HAL_StatusTypeDef HAL_FLASH_Program_IT(uint32_t TypeProgram, uint32_t Address, uint32_t Data)
+      |                                        ~~~~~~~~~^~~~~~~~~~~
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Memory region         Used Size  Region Size  %age Used
+             RAM:        6496 B         8 KB     79.30%
+           FLASH:       57684 B        64 KB     88.02%
+

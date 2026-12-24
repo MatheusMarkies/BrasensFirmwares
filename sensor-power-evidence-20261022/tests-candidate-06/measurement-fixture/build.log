@@ -1,0 +1,26 @@
+D:\BrasensFirmwares\VibSensor 3.0 HAL\Core\Src\main.c: In function 'KX122_ReadBufferData':
+D:\BrasensFirmwares\VibSensor 3.0 HAL\Core\Src\main.c:928:29: warning: passing argument 1 of 'KX122_GetBufferSize' from incompatible pointer type [-Wincompatible-pointer-types]
+  928 |         KX122_GetBufferSize(&hi2c1, bufferSize);
+      |                             ^~~~~~
+      |                             |
+      |                             I2C_HandleTypeDef * {aka struct __I2C_HandleTypeDef *}
+D:\BrasensFirmwares\VibSensor 3.0 HAL\Core\Src\main.c:915:58: note: expected 'SPI_HandleTypeDef *' {aka 'struct __SPI_HandleTypeDef *'} but argument is of type 'I2C_HandleTypeDef *' {aka 'struct __I2C_HandleTypeDef *'}
+  915 | HAL_StatusTypeDef KX122_GetBufferSize(SPI_HandleTypeDef *hspi, uint8_t *data) {
+      |                                       ~~~~~~~~~~~~~~~~~~~^~~~
+D:\BrasensFirmwares\VibSensor 3.0 HAL\Core\Src\main.c:928:37: warning: passing argument 2 of 'KX122_GetBufferSize' makes pointer from integer without a cast [-Wint-conversion]
+  928 |         KX122_GetBufferSize(&hi2c1, bufferSize);
+      |                                     ^~~~~~~~~~
+      |                                     |
+      |                                     uint8_t {aka unsigned char}
+D:\BrasensFirmwares\VibSensor 3.0 HAL\Core\Src\main.c:915:73: note: expected 'uint8_t *' {aka 'unsigned char *'} but argument is of type 'uint8_t' {aka 'unsigned char'}
+  915 | HAL_StatusTypeDef KX122_GetBufferSize(SPI_HandleTypeDef *hspi, uint8_t *data) {
+      |                                                                ~~~~~~~~~^~~~
+D:\BrasensFirmwares\VibSensor 3.0 HAL\Core\Src\main.c: In function 'Sensor_WorkLoop':
+D:\BrasensFirmwares\VibSensor 3.0 HAL\Core\Src\main.c:1956: warning: "CHUNK_SIZE" redefined
+ 1956 |                 #define CHUNK_SIZE 128
+      | 
+D:\BrasensFirmwares\VibSensor 3.0 HAL\Core\Src\main.c:104: note: this is the location of the previous definition
+  104 | #define CHUNK_SIZE 300
+      | 
+
+

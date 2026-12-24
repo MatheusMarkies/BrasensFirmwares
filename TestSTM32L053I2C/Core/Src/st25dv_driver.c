@@ -212,11 +212,11 @@ int32_t ST25DV_MB_WriteMessage(st25dv_io_t *io, uint8_t *pData, uint8_t len) {
 
     if (len == 0) return -1;
 
-    // 1. Verificar se Mailbox está livre (HOST_PUT_MSG deve ser 0)
-    io->i2c_read(ST25DV_ADDR_USER_DYN, ST25DV_REG_MB_CTRL_DYN, &reg_val, 1);
-    if (reg_val & ST25DV_MB_HOST_PUT_MSG) {
-        return -2; // Ocupado, mensagem anterior ainda não lida pelo RF
-    }
+    if (io->i2c_read(ST25DV_ADDR_USER_DYN, ST25DV_REG_MB_CTRL_DYN, &reg_val, 1) != 0)
+        return -1;
+    if (!(reg_val & ST25DV_MB_EN_MASK) ||
+        (reg_val & (ST25DV_MB_HOST_PUT_MSG | ST25DV_MB_RF_PUT_MSG)))
+        return -2;
 
     // 2. Escrever dados no Buffer (0x2008)
     // Importante: A escrita I2C deve começar do endereço 0x2008

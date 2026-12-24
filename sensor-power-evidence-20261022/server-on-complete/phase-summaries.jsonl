@@ -1,0 +1,3 @@
+{"phase": "baseline", "count": 46059, "mean_uA": 1336.7181219739898, "median_uA": 150.0, "min_uA": -675.0, "max_uA": 125749.99, "charge_uC_trapezoidal": 615323.6248000001, "max_device_gap_ms": 10.0, "ended_utc": "2026-10-22T20:53:43.372461+00:00"}
+{"phase": "candidate06-programming", "count": 2164, "mean_uA": 2700.554528650647, "median_uA": 750.0, "min_uA": 0.0, "max_uA": 71075.0, "charge_uC_trapezoidal": 58437.125, "max_device_gap_ms": 10.0, "ended_utc": "2026-10-22T20:54:04.996707+00:00"}
+{"phase": "candidate06-normal", "count": 131788, "mean_uA": 7536.869628721886, "median_uA": 200.0, "min_uA": -1475.0, "max_uA": 120674.99, "charge_uC_trapezoidal": 9932686.12129999, "max_device_gap_ms": 10.0, "ended_utc": "2026-10-22T21:16:02.936469+00:00"}

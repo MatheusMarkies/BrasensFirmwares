@@ -1,0 +1,147 @@
+{
+  "recorded_utc": "2026-10-22T23:54:45.418167+00:00",
+  "status": "implemented_flashed_and_functionally_verified_with_measured_complete_cycle",
+  "goal_complete": true,
+  "requirements": [
+    {
+      "requirement": "General code and component power review",
+      "evidence": [
+        "README.md",
+        "C:\\Users\\Matheus Markies\\Documents\\ChatGPT\\Analise de Vibração\\firmware-verification\\sensor-power-20261022\\README.md",
+        "firmware-changes.patch"
+      ],
+      "result": "verified"
+    },
+    {
+      "requirement": "Modify sensor source to use sleep/STOP while preserving radio timing and capture behavior",
+      "evidence": [
+        "firmware-changes.json",
+        "tests-candidate-06/summary.json",
+        "lora-tx-comparison/results.json"
+      ],
+      "result": "verified for tested configuration; no numerical global optimum claimed"
+    },
+    {
+      "requirement": "Build and flash connected sensor with its identity preserved",
+      "evidence": [
+        "candidate-06/sensor-v2-1111B-lowpower-full-build.json",
+        "candidate06-program.log"
+      ],
+      "result": "verified; current source and ELF hashes match"
+    },
+    {
+      "requirement": "Physical acquisition, temperature, FRAM-backed delivery, final receipt and operation after sleep",
+      "evidence": [
+        "capture-seq2-independent-readonly.json",
+        "capture-seq3-final-readonly.json",
+        "server-on-complete/sensor.log"
+      ],
+      "result": "verified; two final-image complete captures with 4096 XYZ and matching digests"
+    },
+    {
+      "requirement": "Real serial power feedback and a complete nominal 15 minute cycle",
+      "evidence": [
+        "cycle-energy-audit.json",
+        "server-on-complete/ina226.csv",
+        "candidate06-cycle-plot.json"
+      ],
+      "result": "verified; 898.692 s host, 898.674 s INA clock, no sample gaps"
+    },
+    {
+      "requirement": "Preserve previous project work and retain recovery artifacts",
+      "evidence": [
+        "source-preservation-audit.json",
+        "C:\\Users\\Matheus Markies\\Documents\\ChatGPT\\Analise de Vibração\\firmware-verification\\sensor-power-20261022\\source-before",
+        "C:\\Users\\Matheus Markies\\Documents\\ChatGPT\\Analise de Vibração\\firmware-verification\\sensor-power-20261022\\flash-before.bin"
+      ],
+      "result": "verified; only four intended source files differ"
+    }
+  ],
+  "installed_elf": "D:\\BrasensFirmwares\\sensor-power-evidence-20261022\\candidate-06\\sensor-v2-1111B-lowpower.elf",
+  "installed_elf_sha256": "16696e608ce69d2661b84ca7d69f835967589a506a0087f1c75c8f2e41ba6a6c",
+  "source_hashes_currently_match_installed_build": true,
+  "factory_sensor_code": "1111B",
+  "physical_uid": "1047383132343238002f004d",
+  "emulated_groups_passed": 105,
+  "final_capture_sequence_verified": 3,
+  "backend_completed_sequence_observed_now": 13,
+  "whole_cycle_measurement": {
+    "from_utc": "2026-10-22T20:54:04.476000+00:00",
+    "to_utc": "2026-10-22T21:09:03.168000+00:00",
+    "requested_host_seconds": 898.692,
+    "covered_device_seconds": 898.6739999993277,
+    "charge_uC": 5029183.288200002,
+    "charge_uAh": 1396.9953578333339,
+    "energy_uJ": 16431219.298934221,
+    "weighted_mean_uA": 5596.2265384374805,
+    "weighted_mean_uW": 18283.848535672016,
+    "samples_inside": 89867,
+    "gaps": [],
+    "host_timestamp_collisions_with_valid_device_time": 0,
+    "boundary_timestamp_ambiguity_ms": 0.0,
+    "device_vs_host_duration_difference_s": -0.018000000672259375,
+    "duration_consistency_tolerance_s": 0.898692,
+    "device_host_duration_consistent": true,
+    "maximum_integrated_device_delta_ms": 10.0,
+    "maximum_allowed_device_delta_ms": 15.0,
+    "negative_samples_inside": 75,
+    "mean_bus_V": 3.2735616299642807,
+    "median_uA": 200.0,
+    "raw_values_clipped_or_filtered": false,
+    "firmware_phase": "candidate06",
+    "boot_id": 2,
+    "from_capture_marker_ordinal_this_boot": 1,
+    "to_capture_marker_ordinal_this_boot": 2,
+    "final_receipts_inside": [
+      "2026-10-22T20:56:07.254000+00:00"
+    ],
+    "delivery_complete_observed": true,
+    "start_to_start_cycle_observed": true,
+    "coverage_brackets_both_anchors": true,
+    "eligible_complete_cycle_energy": true,
+    "start_to_first_receipt_seconds": 122.778,
+    "logical_capture_evidence": [
+      {
+        "key": "1111B",
+        "session": "00000001",
+        "sequence": 2,
+        "observed_V_frames": 108,
+        "unique_V_ranges": 108,
+        "duplicate_V_ranges": 0,
+        "overlapping_unique_range_samples": 0,
+        "missing_ranges_from_0_to_4096": [],
+        "first_observed_start": 0,
+        "last_observed_end": 4096,
+        "observed_D_frames": 1,
+        "bridge_range_coverage_complete": true,
+        "CRC_and_backend_publication_verified_by_this_helper": false
+      }
+    ]
+  },
+  "recorder_final_state": {
+    "sensor": {
+      "lines": 231,
+      "errors": 0,
+      "valid": 0
+    },
+    "ina226": {
+      "lines": 180011,
+      "errors": 0,
+      "valid": 180011
+    },
+    "bridge": {
+      "lines": 11152,
+      "errors": 0,
+      "valid": 0
+    }
+  },
+  "limitations": [
+    "No matched healthy-network complete original cycle: no global percentage saving claimed.",
+    "INA226 shunt 0.1 ohm, nominal 25 uA per LSB; zero/offset uncalibrated; 100 Hz may miss shorter peaks.",
+    "3200 Hz and 15 minute periods are nominal; measured host period 898.692 s.",
+    "Sensor FRAM commit success reported by firmware; no independent physical FRAM dump during production cycle.",
+    "105 emulator groups do not measure hardware current; numeric energy uses the real INA226 trace."
+  ],
+  "report": "D:\\BrasensFirmwares\\sensor-power-evidence-20261022\\README.md",
+  "plot": "D:\\BrasensFirmwares\\sensor-power-evidence-20261022\\candidate06-cycle.png"
+}
